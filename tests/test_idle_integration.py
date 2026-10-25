@@ -1,12 +1,7 @@
-"""Deterministic coverage for scripts/idle-integration and the launch-decision
-logic in scripts/launch-aquarium.
+"""Deterministic coverage for the idle integration and screensaver launcher.
 
-Every test runs against a disposable $HOME (never the live Omarchy state) and
-never requires a running Hyprland session. scripts/launch-aquarium is
-exercised end to end with a stubbed `xdg-terminal-exec` on PATH that exits
-with a distinct sentinel code (42): reaching it proves the launch guard
-decided to proceed, while an exit of 0 proves the guard suppressed the
-launch. No production `--check`/dry-run flag is required for this.
+Tests use a disposable $HOME and stub external Omarchy/compositor commands;
+the live desktop and its toggle state are never modified.
 """
 
 from __future__ import annotations
@@ -285,6 +280,9 @@ class LaunchAquariumDecisionTests(unittest.TestCase):
         stub = Path(cls._stub_dir.name) / "xdg-terminal-exec"
         stub.write_text(f"#!/usr/bin/env bash\nexit {PROCEED_SENTINEL}\n", encoding="utf-8")
         stub.chmod(stub.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
+        pgrep = Path(cls._stub_dir.name) / "pgrep"
+        pgrep.write_text("#!/usr/bin/env bash\nexit 1\n", encoding="utf-8")
+        pgrep.chmod(0o755)
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -389,19 +387,74 @@ class LaunchAquariumDecisionTests(unittest.TestCase):
             self.assertEqual(result.returncode, PROCEED_SENTINEL)
 
     def test_existing_screensaver_process_blocks_any_mode(self) -> None:
-        decoy = subprocess.Popen(
-            ["bash", "-c", 'exec -a "decoy-org.omarchy.screensaver-marker" sleep 5'],
-        )
-        try:
-            with tempfile.TemporaryDirectory() as directory:
-                automatic = self.run_launch(Path(directory), "automatic")
-                self.assertEqual(automatic.returncode, 0)
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            pgrep = bin_dir / "pgrep"
+            pgrep.write_text(
+                "#!/usr/bin/env bash\n"
+                '[[ " $* " == *" -u "*" -f [o]rg.omarchy.screensaver"* ]]\n',
+                encoding="utf-8",
+            )
+            pgrep.chmod(0o755)
+            automatic = self.run_launch(home, "automatic", bin_dir)
+            self.assertEqual(automatic.returncode, 0)
+            force = self.run_launch(home, "force", bin_dir)
+            self.assertEqual(force.returncode, 0)
 
-                force = self.run_launch(Path(directory), "force")
-                self.assertEqual(force.returncode, 0)
-        finally:
-            decoy.terminate()
-            decoy.wait(timeout=5)
+
+class LaunchAquariumWorkspaceTests(unittest.TestCase):
+    """Each screensaver must open on the monitor's visible special workspace."""
+
+    def test_launcher_selects_a_visible_workspace_for_each_monitor(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            bin_dir = home / "bin"
+            bin_dir.mkdir()
+            commands = {
+                "pgrep": "exit 1\n",
+                "xdg-terminal-exec": 'printf "foot.desktop\\n"\n',
+                "omarchy-hyprland-monitor-focused": 'printf "HDMI-A-1\\n"\n',
+                "socat": (
+                    'printf "openwindow>>0x1,1,org.omarchy.screensaver,foot\\n'
+                    'openwindow>>0x2,2,org.omarchy.screensaver,foot\\n"\n'
+                ),
+                "hyprctl": (
+                    'case "$1" in\n'
+                    '  clients) printf "[]\\n" ;;\n'
+                    '  monitors) printf \'%s\\n\' \'[{"name":"HDMI-A-1","specialWorkspace":{"name":""}},'
+                    '{"name":"HDMI-A-2","specialWorkspace":{"name":"special:scratchpad"}},'
+                    '{"name":"HDMI-A-3","specialWorkspace":{"name":"special:unsafe;touch"}}]\' ;;\n'
+                    '  dispatch) printf "%s\\n" "$*" >> "$LAUNCH_LOG" ;;\n'
+                    '  *) exit 1 ;;\n'
+                    'esac\n'
+                ),
+            }
+            for name, body in commands.items():
+                stub = bin_dir / name
+                stub.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
+                stub.chmod(0o755)
+
+            log_path = home / "launch.log"
+            environment = os.environ.copy()
+            environment.update(
+                HOME=str(home),
+                PATH=str(bin_dir) + os.pathsep + environment.get("PATH", ""),
+                XDG_RUNTIME_DIR=str(home),
+                HYPRLAND_INSTANCE_SIGNATURE="test",
+                OMARCHY_PATH="/usr/share/omarchy",
+                LAUNCH_LOG=str(log_path),
+            )
+            result = subprocess.run(
+                ["bash", str(LAUNCH_AQUARIUM), "force"],
+                text=True, capture_output=True, env=environment, timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            launches = [line for line in log_path.read_text().splitlines() if "exec_cmd" in line]
+            self.assertEqual(len(launches), 2)
+            self.assertIn("[workspace special:screensaver-HDMI-A-1]", launches[0])
+            self.assertIn("[workspace special:scratchpad]", launches[1])
 
 
 if __name__ == "__main__":

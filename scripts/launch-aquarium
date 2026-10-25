@@ -52,6 +52,10 @@ fi
 
 terminal=$(xdg-terminal-exec --print-id)
 focused=$(omarchy-hyprland-monitor-focused)
+if [[ ! $focused =~ ^[A-Za-z0-9_.-]+$ ]]; then
+  printf 'omarcharium: refusing unsafe focused monitor name\n' >&2
+  exit 1
+fi
 
 case "$terminal" in
   *Alacritty*|*ghostty*|*foot*|*kitty*) ;;
@@ -67,10 +71,11 @@ hypr_focus_monitor() {
 }
 
 hypr_exec() {
-  local command
+  local workspace=$1 command
+  shift
   printf -v command '%q ' "$@"
-  hyprctl dispatch "hl.dsp.exec_cmd([[$command]])" >/dev/null 2>&1 \
-    || hyprctl dispatch exec -- bash -lc "$command" >/dev/null
+  hyprctl dispatch "hl.dsp.exec_cmd([[[workspace $workspace] $command]])" >/dev/null 2>&1 \
+    || hyprctl dispatch exec -- "[workspace $workspace]" bash -lc "$command" >/dev/null
 }
 
 socket="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
@@ -83,31 +88,36 @@ wait_for_window() {
   done
 }
 
-for monitor in $(hyprctl monitors -j | jq -r '.[].name'); do
+while read -r monitor special_workspace; do
+  # Hyprland reparses these strings as Lua and exec rules; a device-supplied
+  # monitor name or workspace must never contribute syntax to either parser.
+  [[ $monitor =~ ^[A-Za-z0-9_.-]+$ ]] || continue
+  [[ -z $special_workspace || $special_workspace =~ ^special:[A-Za-z0-9_.-]+$ ]] || continue
   hypr_focus_monitor "$monitor"
+  workspace=${special_workspace:-special:screensaver-$monitor}
   case "$terminal" in
     *Alacritty*)
-      hypr_exec alacritty --class=org.omarchy.screensaver \
+      hypr_exec "$workspace" alacritty --class=org.omarchy.screensaver \
         --config-file "$OMARCHY_PATH/default/alacritty/screensaver.toml" \
         -e python3 "$renderer"
       ;;
     *ghostty*)
-      hypr_exec ghostty --class=org.omarchy.screensaver \
+      hypr_exec "$workspace" ghostty --class=org.omarchy.screensaver \
         --config-file="$OMARCHY_PATH/default/ghostty/screensaver" \
         --font-size=16 -e python3 "$renderer"
       ;;
     *foot*)
-      hypr_exec foot --app-id=org.omarchy.screensaver \
+      hypr_exec "$workspace" foot --app-id=org.omarchy.screensaver \
         --config="$OMARCHY_PATH/default/foot/screensaver.ini" \
         -e python3 "$renderer"
       ;;
     *kitty*)
-      hypr_exec kitty --class=org.omarchy.screensaver \
+      hypr_exec "$workspace" kitty --class=org.omarchy.screensaver \
         --override font_size=16 --override window_padding_width=0 \
         -e python3 "$renderer"
       ;;
   esac
   wait_for_window
- done
+done < <(hyprctl monitors -j | jq -r '.[] | "\(.name) \(.specialWorkspace.name)"')
 
 hypr_focus_monitor "$focused"

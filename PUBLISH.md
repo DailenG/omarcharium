@@ -70,9 +70,10 @@ Review every intended release change, including both manifest entry points. Work
 set -euo pipefail
 VERSION=$(jq -r .version manifest.json)
 git status --short
-git add -- manifest.json CHANGELOG.md README.md SECURITY.md PUBLISH.md CONTRIBUTING.md \
+git add -- manifest.json CHANGELOG.md README.md SECURITY.md PUBLISH.md CONTRIBUTING.md .gitignore \
   Service.qml Config.qml defaults.json species.json scripts/ tests/ docs/ assets/ \
   preview.png preview.svg .github/
+git add -u  # stage intentional tracked deletions as well
 git diff --cached --check
 git diff --cached --stat
 git status --short                    # inspect staged and unstaged paths before committing

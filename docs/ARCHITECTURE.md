@@ -58,7 +58,7 @@ The terminal enters an alternate screen, hides the cursor, and enables SGR any-m
 
 - remembers the focused monitor;
 - opens the Hyprland event socket before launching;
-- focuses each monitor and dispatches one supported terminal;
+- focuses each monitor and dispatches one supported terminal into its visible special workspace (or a dedicated `special:screensaver-<monitor>` workspace when none is open), matching Omarchy 4.5's screensaver launcher; without this workspace selector, its window rule parks the terminal in a hidden `special:screensaver` workspace;
 - waits for its `org.omarchy.screensaver` window before advancing;
 - restores the original monitor focus.
 

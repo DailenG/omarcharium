@@ -4,6 +4,17 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## Unreleased
 
+## [1.1.0] - 2026-10-25
+
+### Fixed
+
+- Open aquarium terminals on each monitor's visible special workspace under Omarchy 4.5; its new screensaver window rule otherwise parks them in a hidden workspace.
+
+### Security
+
+- Reject compositor monitor and workspace names outside a closed grammar before constructing Hyprland dispatch commands.
+- Exclude agent instruction files from the distributed plugin while preserving local developer copies.
+
 ## [1.0.12] - 2026-09-30
 
 ### Security
@@ -137,6 +148,7 @@ All notable changes are documented here. This project follows [Semantic Versioni
 - Deterministic renderer snapshots, configuration normalization, and behavioral tests.
 - Marketplace manifest, preview artwork, actual screenshots, contributor guide, security policy, and CI validation.
 
+[1.1.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.1.0
 [1.0.12]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.12
 [1.0.11]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.11
 [1.0.10]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.10

@@ -196,17 +196,17 @@ bash ~/.config/omarchy/plugins/dailen.omarcharium/scripts/idle-integration statu
 
 The launcher intentionally accepts only Alacritty, Foot, Ghostty, and Kitty because Omarchy provides known fullscreen screensaver configurations for those terminals.
 
+### The aquarium runs but is not visible on Omarchy 4.5
+
+Update to v1.1.0 or newer. Earlier versions launched screensaver windows into a hidden special workspace after Omarchy changed its window rules. The updated launcher opens each monitor's aquarium on its visible special workspace.
+
 ## Remove
 
 ```bash
 omarchy plugin remove dailen.omarcharium
 ```
 
-Removal unloads the service and releases any stock-screensaver toggle owned by Omarcharium. Personal habitat settings remain available for a later reinstall. Remove them explicitly only if wanted:
-
-```bash
-rm -rf ~/.config/omarcharium ~/.local/state/omarcharium
-```
+Removal unloads the service and releases any stock-screensaver toggle owned by Omarcharium. Personal settings in `~/.config/omarcharium/config.json`, ownership state under `~/.local/state/omarcharium/`, and derived image previews under `~/.cache/omarcharium/` may remain for a later reinstall. Remove those files only if you no longer need them.
 
 ## Development
 ```bash
