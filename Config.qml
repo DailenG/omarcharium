@@ -65,7 +65,9 @@ Item {
     { key: "lagoon", label: "LAGOON", accent: "#5ce6df", deep: "#061b25" },
     { key: "midnight", label: "MIDNIGHT", accent: "#8ea7ff", deep: "#070b1d" },
     { key: "coral", label: "CORAL", accent: "#ff956f", deep: "#200b1b" },
-    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" }
+    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" },
+    { key: "abyss", label: "ABYSS", accent: "#4deed3", deep: "#02040a" },
+    { key: "sunset", label: "SUNSET", accent: "#ffc569", deep: "#240f0c" }
   ]
 
   function paletteAccent(key) {
@@ -779,14 +781,16 @@ Item {
               font.bold: true
             }
             Row {
-              x: 16; y: 43
+              id: paletteRow
+              anchors { left: parent.left; right: parent.right; margins: 16 }
+              y: 43
               spacing: 8
               Repeater {
                 model: root.paletteDefinitions
                 Rectangle {
                   id: paletteChip
                   required property var modelData
-                  width: Math.floor((content.width - 32 - 24) / 4)
+                  width: Math.floor((paletteRow.width - (root.paletteDefinitions.length - 1) * paletteRow.spacing) / root.paletteDefinitions.length)
                   height: 34
                   radius: 7
                   color: root.config.art.palette === paletteChip.modelData.key ? paletteChip.modelData.accent : "#16ffffff"

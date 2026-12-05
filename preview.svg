@@ -58,7 +58,7 @@
   </g>
   <path d="M0 788c180-66 286 54 458-15s297 67 490-6 370 62 652-19v152H0z" fill="#09272a"/>
   <path d="M0 806c170-45 308 29 470-11s290 35 466-5 384 35 664-26" fill="none" stroke="#bc9662" stroke-width="8" stroke-dasharray="2 15"/>
-  <text x="800" y="858" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="2" fill="#527d85">[ ANY KEY / POINTER MOVEMENT RETURNS TO SURFACE ]</text>
+  <text x="1540" y="858" text-anchor="end" font-family="monospace" font-size="14" fill="#8fe5e1">↩</text>
   <rect width="1600" height="900" fill="url(#scan)"/>
   <rect x="28" y="28" width="1544" height="844" rx="18" fill="none" stroke="#63e9e2" stroke-opacity=".25"/>
 </svg>

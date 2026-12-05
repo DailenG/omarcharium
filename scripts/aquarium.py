@@ -31,7 +31,7 @@ import tempfile
 import tty
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
 DEFAULTS_PATH = PLUGIN_DIR / "defaults.json"
@@ -68,6 +68,16 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (2, 4, 10), "water": (18, 52, 76), "caustic": (77, 238, 211),
+        "sand": (83, 101, 134), "rock": (46, 57, 86), "kelp": (44, 156, 148),
+        "coral": (183, 104, 249), "dim": (32, 62, 91), "text": (178, 255, 235),
+    },
+    "sunset": {
+        "background": (36, 15, 12), "water": (162, 83, 47), "caustic": (255, 197, 105),
+        "sand": (219, 154, 86), "rock": (109, 64, 58), "kelp": (191, 136, 57),
+        "coral": (247, 112, 82), "dim": (126, 75, 44), "text": (255, 231, 178),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -85,46 +95,53 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
 # terminal cell wide so geometry is stable under any monospace font.
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        ("   _/---._", r"<\==:====o=>", "  `--'--'"),
+        ("   _/---._", r"</==:====o=>", "  `--'--'"),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        ("   .-||---.", r"<\=|:.|=o|)>", "   `-||---'"),
+        ("   .-||---.", r"</=|:.|=o|)>", "   `-||---'"),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        ("     /|", r"    /:|\_.", r"<\=/(|:|=o)>", r"    \:|_/.", r"     \|"),
+        ("     /|", r"    /:|\_.", r"</=/(|:|=o)>", r"    \:|_/.", r"     \|"),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        ("     .---.", "    /:=:=.\\", r"<\=(|:==:o)>", r"    \:===:/", "     `---'"),
+        ("     .---.", "    /:=:=.\\", r"</=(|:==:o)>", r"    \:===:/", "     `---'"),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        (r"      /\_", "    _/|#=\\", r"<\=/|#=|:o\>", r"    \#=|_/", "     `-'"),
+        ("     _/\\", "    _/|#=\\", r"</=/|#=|:o\>", r"    \#=|_/", "     `-'"),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        ("   _/---.__", r"<\=(:##:=o)>", r"   `\_==_/'"),
+        ("   _/---.__", r"</=(:##:=o)>", r"   `\_==_/'"),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        ("   .---._/\\", r"<\~~\~~(=|o)>", r" \~~~/_:__/", "  `-~~-'"),
+        ("  .----._/\\", r"</~~/~~(=|o)>", r"  \~~/_:__/", " `--~~'"),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        ("    .^-^-^.", "   /.:.+.:\\", r"<\-(.:+::o)>", r"   \:+:.:./", "    'v-v-v'"),
+        ("    .^-^-^.", "   /.:.+.:\\", r"</-(.:+::o)>", r"   \:+:.:./", "    'v-v-v'"),
     ),
 }
 
 MIRROR_TABLE = str.maketrans("<>/\\(){}[]", "><\\/)(}{][")
 
 
-def mirror_sprite(lines: Iterable[str]) -> tuple[str, ...]:
-    return tuple(line.translate(MIRROR_TABLE)[::-1] for line in lines)
+def mirror_sprite(lines: tuple[str, ...]) -> tuple[str, ...]:
+    width = max(map(len, lines), default=0)
+    return tuple(line.ljust(width).translate(MIRROR_TABLE)[::-1] for line in lines)
 
 
+LEFT_SPRITES = {species: tuple(map(mirror_sprite, frames)) for species, frames in SPRITES.items()}
+SPRITE_WIDTHS = {species: max(len(line) for frame in frames for line in frame) for species, frames in SPRITES.items()}
+
+FLOOR_ROCKS = ((" .--.", "(_/\\_)"), ("  __", "_/::\\_"))
+FLOOR_SHELL = (" .-.", "(/|\\)", " `-'")
+FLOOR_STARFISH = ("  ^", "\\(*)/", " / \\")
 
 
 def clamp_number(value: Any, low: float, high: float, fallback: float) -> float:
@@ -367,6 +384,7 @@ class OceanScene:
     def __init__(self, width: int, height: int, config: dict[str, Any], seed: int) -> None:
         self.width, self.height = clamp_dimensions(width, height)
         self.config = config
+        self._seed = seed
         self.rng = random.Random(seed)
         self.elapsed = 0.0
         self.frame = 0
@@ -379,6 +397,7 @@ class OceanScene:
         )
         self.backdrop_notice = ""
         self._populate()
+        self._layout_seafloor()
 
     @property
     def palette(self) -> dict[str, RGB]:
@@ -433,12 +452,34 @@ class OceanScene:
             phase=self.rng.uniform(0, math.tau),
         )
 
+    def _layout_seafloor(self) -> None:
+        floor = self.height - 3
+        self._seafloor = tuple(
+            floor + int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31)) // 2
+            for x in range(self.width)
+        )
+        rng = random.Random(self._seed)
+        site_count = max(3, self.width // 18)
+        self._decorations: list[tuple[int, int, str, tuple[str, ...]]] = []
+        for first in range(0, site_count, 3):
+            # Each stretch gets a rock, a shell and a starfish in a shuffled order.
+            group = [("rock", rng.choice(FLOOR_ROCKS)), ("sand", FLOOR_SHELL), ("coral", FLOOR_STARFISH)]
+            rng.shuffle(group)
+            for site, (colour, lines) in zip(range(first, site_count), group):
+                sprite_width = max(map(len, lines))
+                start = site * self.width // site_count
+                end = (site + 1) * self.width // site_count
+                x = rng.randint(start + 1, end - sprite_width - 1)
+                y = self._seafloor[x + sprite_width // 2] - len(lines) + 1
+                self._decorations.append((x, y, colour, lines))
+
     def resize(self, width: int, height: int) -> None:
         width, height = clamp_dimensions(width, height)
         if width == self.width and height == self.height:
             return
         self.width = width
         self.height = height
+        self._layout_seafloor()
         for fish in self.fish:
             fish.x %= self.width + 20
             fish.base_y = max(4, min(self.height - 8, fish.base_y))
@@ -453,7 +494,7 @@ class OceanScene:
         current = self.config["art"]["current"]
         for fish in self.fish:
             fish.x += fish.direction * fish.speed * current * dt
-            sprite_width = max(map(len, SPRITES[fish.species][0]))
+            sprite_width = SPRITE_WIDTHS[fish.species]
             if fish.direction > 0 and fish.x > self.width + sprite_width:
                 fish.x = -sprite_width - self.rng.uniform(0, self.width * 0.25)
                 fish.base_y = self.rng.uniform(5, max(6, self.height - 9))
@@ -538,9 +579,7 @@ class OceanScene:
         reef_density = self.config["art"].get("reefDensity", self.config["art"].get("vegetationVolume", 50))
         ratio = reef_density / 100.0
 
-        for x in range(self.width):
-            ridge = int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31))
-            y = floor + ridge // 2
+        for x, y in enumerate(self._seafloor):
             canvas.put(x, y, "_" if x % 4 else ".", palette["sand"])
             if y + 1 < self.height:
                 canvas.put(x, y + 1, ".", palette["rock"])
@@ -598,8 +637,12 @@ class OceanScene:
                 for fx in (max(14, self.width // 8), min(self.width - 16, self.width * 7 // 8)):
                     canvas.text(fx, floor - 1, "\\|/", palette["coral"])
 
-        for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
-            canvas.text(rock_x, floor, glyph, palette["rock"])
+        for x, y, colour, lines in self._decorations:
+            tint = palette[colour]
+            for row, line in enumerate(lines):
+                for column, char in enumerate(line):
+                    if char != " ":
+                        canvas.put(x + column, y + row, char, tint)
 
     def _draw_bubbles(self, canvas: FrameBuffer) -> None:
         palette = self.palette
@@ -610,11 +653,10 @@ class OceanScene:
                 canvas.put(int(bubble.x) - 1, int(bubble.y), "·", palette["water"])
 
     def _draw_fish(self, canvas: FrameBuffer) -> None:
+        eye = self.palette["text"]
         for fish in sorted(self.fish, key=lambda item: item.base_y):
             frame_index = int(self.elapsed * (2.2 + fish.speed * 0.08) + fish.frame_phase) & 1
-            lines = SPRITES[fish.species][frame_index]
-            if fish.direction < 0:
-                lines = mirror_sprite(lines)
+            lines = (LEFT_SPRITES if fish.direction < 0 else SPRITES)[fish.species][frame_index]
             body, accent, shadow = FISH_COLOURS[fish.species]
             y = int(round(fish.base_y + math.sin(self.elapsed * fish.bob_rate + fish.phase) * fish.bob_height))
             x = int(round(fish.x))
@@ -622,9 +664,11 @@ class OceanScene:
                 for column, char in enumerate(line):
                     if char == " ":
                         continue
-                    if char in "oO@#=|":
+                    if char == "o":
+                        colour = eye
+                    elif char in "=|+":
                         colour = accent
-                    elif char in "_.'~-":
+                    elif char in "_.'`~:-#":
                         colour = shadow
                     else:
                         colour = body
@@ -640,13 +684,7 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        canvas.put(self.width - 2, self.height - 1, "↩", palette["text"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:

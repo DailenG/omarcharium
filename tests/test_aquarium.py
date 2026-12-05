@@ -129,11 +129,38 @@ class ConfigurationTests(unittest.TestCase):
 
 
 class RendererTests(unittest.TestCase):
-    def test_mirroring_is_an_involution_for_every_fish_frame(self) -> None:
-        for species, frames in AQUARIUM.SPRITES.items():
-            for frame in frames:
-                with self.subTest(species=species, frame=frame):
-                    self.assertEqual(AQUARIUM.mirror_sprite(AQUARIUM.mirror_sprite(frame)), frame)
+    def test_species_have_detailed_animated_sprites_with_forward_eyes(self) -> None:
+        scene = AQUARIUM.OceanScene(40, 16, AQUARIUM.normalise_config({}), seed=7)
+        for species in scene.config["species"]:
+            fish = AQUARIUM.Fish(species, 0, 0, 1, 0, 0, 0, 0, 0)
+            scene.fish = [fish]
+            right_frames = []
+            for phase in (0, 1):
+                with self.subTest(species=species, phase=phase):
+                    fish.frame_phase = phase
+                    rendered = []
+                    for direction in (1, -1):
+                        fish.direction = direction
+                        canvas = AQUARIUM.FrameBuffer(40, 16)
+                        scene._draw_fish(canvas)
+                        pixels = {
+                            (x, y): (char, canvas.colours[y][x])
+                            for y, row in enumerate(canvas.chars)
+                            for x, char in enumerate(row) if char != " "
+                        }
+                        self.assertTrue(all("!" <= char <= "~" for char, _ in pixels.values()))
+                        self.assertGreaterEqual(len({colour for _, colour in pixels.values()}), 3)
+                        rendered.append(pixels)
+
+                    right, left = rendered
+                    width = max(x for x, _ in right) + 1
+                    self.assertIn(width, range(12, 16))
+                    self.assertEqual(set(left), {(width - 1 - x, y) for x, y in right})
+                    [(eye_x, eye_y)] = [position for position, (char, _) in right.items() if char == "o"]
+                    self.assertGreaterEqual(eye_x, width * 2 // 3)
+                    self.assertEqual(left[width - 1 - eye_x, eye_y], right[eye_x, eye_y])
+                    right_frames.append(right)
+            self.assertNotEqual(right_frames[0], right_frames[1], species)
 
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
@@ -178,6 +205,7 @@ class RendererTests(unittest.TestCase):
         self.assertIn("~", effected)
 
     def test_pelagic_backdrop_renders_in_every_palette(self) -> None:
+        self.assertTrue({"abyss", "sunset"} <= AQUARIUM.PALETTES.keys())
         for palette in AQUARIUM.PALETTES:
             config = AQUARIUM.normalise_config({
                 "art": {"palette": palette, "showTelemetry": False},
@@ -185,7 +213,11 @@ class RendererTests(unittest.TestCase):
             })
             scene = AQUARIUM.OceanScene(80, 24, config, seed=5)
             with self.subTest(palette=palette):
-                self.assertIn("·", scene.render().plain())
+                canvas = scene.render()
+                self.assertIn("·", canvas.plain())
+                self.assertEqual(config["art"]["palette"], palette)
+                r, g, b = AQUARIUM.PALETTES[palette]["caustic"]
+                self.assertIn(f"\x1b[38;2;{r};{g};{b}m", canvas.ansi())
 
 
     def test_reef_density_scales_coral_and_kelp(self) -> None:
@@ -194,44 +226,73 @@ class RendererTests(unittest.TestCase):
             "art": {"showTelemetry": False, "reefDensity": 0},
             "backdrop": {"source": "plain", "effectsEnabled": False},
         }
-        bare = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
-        self.assertNotIn("}", bare)
-        self.assertNotIn("{", bare)
-        self.assertNotIn("\\ | /", bare)
 
-        base["art"]["reefDensity"] = 25
-        low = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
-        low_stalk_chars = low.count("}") + low.count("{")
-        low_coral_chars = low.count("\\") + low.count("/") + low.count("|")
+        def reef_pixels(density: int) -> tuple[int, int]:
+            base["art"]["reefDensity"] = density
+            scene = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7)
+            canvas = scene.render()
+            kelp = sum(row.count(scene.palette["kelp"]) for row in canvas.colours)
+            coral = sum(row.count(scene.palette["coral"]) for row in canvas.colours)
+            return kelp, coral
 
-        base["art"]["reefDensity"] = 100
-        dense = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
-        dense_stalk_chars = dense.count("}") + dense.count("{")
-        dense_coral_chars = dense.count("\\") + dense.count("/") + dense.count("|")
+        bare_kelp, starfish = reef_pixels(0)
+        low_kelp, low_coral = reef_pixels(25)
+        dense_kelp, dense_coral = reef_pixels(100)
+        self.assertEqual(bare_kelp, 0)
+        self.assertGreater(low_kelp, 0)
+        self.assertGreater(low_coral, starfish)
+        self.assertGreater(dense_kelp, low_kelp * 2)
+        self.assertGreater(dense_coral - starfish, (low_coral - starfish) * 2)
 
-        self.assertGreater(low_stalk_chars, 0)
-        self.assertGreater(dense_stalk_chars, low_stalk_chars * 2)
-        self.assertGreater(dense_coral_chars, low_coral_chars * 2)
+    def test_shells_and_starfish_fit_the_seafloor_even_with_vegetation_off(self) -> None:
+        config = AQUARIUM.normalise_config({
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "reefDensity": 0},
+        })
+        scene = AQUARIUM.OceanScene(100, 30, config, seed=7)
+        for width, height in ((100, 30), (40, 16), (500, 200)):
+            with self.subTest(width=width, height=height):
+                scene.resize(width, height)
+                floor = scene.render().plain().splitlines()[-7:]
+                self.assertTrue(any("(/|\\)" in row for row in floor))
+                self.assertTrue(any("\\(*)/" in row for row in floor))
+                # Kelp sways elsewhere in this layer; the shells and stars stay put.
+                config["art"]["reefDensity"] = 50
+                scene.update(0.1)
+                planted = scene.render().plain().splitlines()[-7:]
+                for glyph in ("(/|\\)", "\\(*)/"):
+                    positions = [(x, y) for y, row in enumerate(floor) if (x := row.find(glyph)) >= 0]
+                    for x, y in positions:
+                        self.assertEqual(planted[y][x:x + len(glyph)], glyph)
+                config["art"]["reefDensity"] = 0
 
     def test_status_display_controls_all_text_including_backdrop_notice(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
             "art": {"bubbleDensity": 0, "reefDensity": 0},
         })
-        scene = AQUARIUM.OceanScene(100, 28, config, seed=7)
-        without_notice = scene.render().plain()
-        scene.backdrop_notice = "custom image unavailable"
-        self.assertEqual(scene.render().plain(), without_notice)
-        self.assertNotIn("OMARCHARIUM", without_notice)
-        self.assertNotIn("BIOMASS", without_notice)
-        self.assertNotIn("returns to surface", without_notice)
+        for width in (40, 100):
+            with self.subTest(width=width):
+                config["art"]["showTelemetry"] = False
+                config["integration"]["exitOnPointerMotion"] = True
+                scene = AQUARIUM.OceanScene(width, 16, config, seed=7)
+                without_notice = scene.render().plain()
+                scene.backdrop_notice = "custom image unavailable"
+                self.assertEqual(scene.render().plain(), without_notice)
+                self.assertNotIn("OMARCHARIUM", without_notice)
+                self.assertNotIn("BIOMASS", without_notice)
+                self.assertNotIn("↩", without_notice)
 
-        config["art"]["showTelemetry"] = True
-        with_status = scene.render().plain()
-        self.assertIn("OMARCHARIUM", with_status)
-        self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
-        self.assertIn("custom image unavailable", with_status)
+                config["art"]["showTelemetry"] = True
+                with_status = scene.render().plain()
+                self.assertIn("OMARCHARIUM", with_status)
+                self.assertIn("BIOMASS", with_status)
+                self.assertIn("custom image unavailable", with_status)
+                last_line = without_notice.rsplit("\n", 1)[-1].ljust(width)
+                hinted = last_line[:width - 2] + "↩" + last_line[width - 1:]
+                self.assertEqual(with_status.rsplit("\n", 1)[-1], hinted.rstrip())
+                config["integration"]["exitOnPointerMotion"] = False
+                self.assertEqual(scene.render().plain(), with_status)
 
 
 class RasterBackdropTests(unittest.TestCase):
