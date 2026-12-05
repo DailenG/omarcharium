@@ -51,6 +51,31 @@ class ConfigurationTests(unittest.TestCase):
         self.assertFalse(config["integration"]["idleEnabled"])
         self.assertFalse(config["integration"]["exitOnPointerMotion"])
 
+    def test_additional_palettes_are_complete_accepted_and_present_in_settings(self) -> None:
+        self.assertTrue({"abyss", "sunset", "sepia"}.issubset(AQUARIUM.PALETTES))
+        required_channels = set(AQUARIUM.PALETTES["lagoon"])
+        for name, palette in AQUARIUM.PALETTES.items():
+            with self.subTest(palette=name):
+                self.assertEqual(set(palette), required_channels)
+                self.assertTrue(all(
+                    isinstance(channel, int) and 0 <= channel <= 255
+                    for colour in palette.values() for channel in colour
+                ))
+                config = AQUARIUM.normalise_config({"art": {"palette": name}})
+                self.assertEqual(config["art"]["palette"], name)
+
+        abyss = AQUARIUM.PALETTES["abyss"]
+        self.assertLess(max(abyss["background"]), 10)
+        self.assertGreater(max(abyss["caustic"]), 220)
+        sunset = AQUARIUM.PALETTES["sunset"]["caustic"]
+        self.assertGreater(sunset[0], 200)
+        self.assertGreater(sunset[0], sunset[1])
+        self.assertGreater(sunset[1], sunset[2])
+
+        settings = (ROOT / "Config.qml").read_text(encoding="utf-8")
+        for name in AQUARIUM.PALETTES:
+            self.assertIn(f'key: "{name}"', settings)
+
     def test_status_display_defaults_off_without_overwriting_saved_choice(self) -> None:
         self.assertFalse(AQUARIUM.normalise_config({})["art"]["showTelemetry"])
         self.assertFalse(AQUARIUM.normalise_config({"art": {"showTelemetry": False}})["art"]["showTelemetry"])
@@ -135,6 +160,23 @@ class RendererTests(unittest.TestCase):
                 with self.subTest(species=species, frame=frame):
                     self.assertEqual(AQUARIUM.mirror_sprite(AQUARIUM.mirror_sprite(frame)), frame)
 
+    def test_sprites_are_fixed_width_ascii_with_forward_eye_placement(self) -> None:
+        for species, frames in AQUARIUM.SPRITES.items():
+            for frame in frames:
+                with self.subTest(species=species, frame=frame):
+                    width = len(frame[0])
+                    self.assertGreaterEqual(width, 12)
+                    self.assertLessEqual(width, 15)
+                    self.assertTrue(all(len(line) == width for line in frame))
+                    self.assertTrue(all(ord(char) < 128 for line in frame for char in line))
+                    eyes = [
+                        (column, row)
+                        for row, line in enumerate(frame)
+                        for column, char in enumerate(line) if char == "o"
+                    ]
+                    self.assertEqual(len(eyes), 1)
+                    self.assertGreaterEqual(eyes[0][0], int(width * 0.6))
+
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -213,6 +255,25 @@ class RendererTests(unittest.TestCase):
         self.assertGreater(dense_stalk_chars, low_stalk_chars * 2)
         self.assertGreater(dense_coral_chars, low_coral_chars * 2)
 
+    def test_seafloor_mixes_rocks_shells_starfish_and_living_clusters(self) -> None:
+        config = AQUARIUM.normalise_config({
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "reefDensity": 50, "showTelemetry": False},
+        })
+        floor = AQUARIUM.OceanScene(100, 28, config, seed=7).render().plain()
+
+        for lines, _colour_name in AQUARIUM.FLOOR_DECORATIONS:
+            for line in lines:
+                self.assertIn(line.strip(), floor)
+        rock_variety = sum(rock in floor for rock in AQUARIUM.ROCK_SPRITES)
+        self.assertGreaterEqual(rock_variety, 3)
+
+        config["art"]["reefDensity"] = 0
+        bare = AQUARIUM.OceanScene(100, 28, config, seed=7).render().plain()
+        for lines, _colour_name in AQUARIUM.FLOOR_DECORATIONS:
+            for line in lines:
+                self.assertNotIn(line.strip(), bare)
+
     def test_status_display_controls_all_text_including_backdrop_notice(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -225,13 +286,21 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("OMARCHARIUM", without_notice)
         self.assertNotIn("BIOMASS", without_notice)
         self.assertNotIn("returns to surface", without_notice)
+        self.assertNotIn(AQUARIUM.EXIT_HINT, without_notice)
 
         config["art"]["showTelemetry"] = True
-        with_status = scene.render().plain()
+        status_canvas = scene.render()
+        with_status = status_canvas.plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
+        self.assertNotIn("returns to surface", with_status)
+        self.assertEqual(status_canvas.chars[-1][-2], AQUARIUM.EXIT_HINT)
         self.assertIn("custom image unavailable", with_status)
+
+        config["integration"]["exitOnPointerMotion"] = False
+        without_pointer_exit = scene.render()
+        self.assertEqual(without_pointer_exit.chars[-1][-2], AQUARIUM.EXIT_HINT)
+        self.assertNotIn("returns to surface", without_pointer_exit.plain())
 
 
 class RasterBackdropTests(unittest.TestCase):
