@@ -88,12 +88,65 @@ PALETTES: dict[str, dict[str, RGB]] = {
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
     "neon_tetra": ((52, 219, 255), (245, 76, 126), (157, 245, 255)),
     "clownfish": ((255, 132, 48), (255, 239, 191), (156, 54, 35)),
-    "angelfish": ((242, 229, 175), (97, 208, 220), (147, 118, 94)),
+    "angelfish": ((226, 230, 236), (242, 229, 175), (120, 126, 140)),
     "discus": ((255, 92, 174), (80, 224, 211), (126, 52, 130)),
     "butterflyfish": ((255, 225, 70), (255, 250, 202), (44, 67, 79)),
-    "royal_tang": ((65, 137, 255), (255, 227, 62), (20, 55, 138)),
-    "betta": ((187, 93, 255), (64, 224, 239), (106, 43, 148)),
-    "puffer": ((164, 232, 101), (255, 222, 90), (62, 104, 63)),
+    "royal_tang": ((38, 98, 240), (255, 212, 0), (22, 52, 150)),
+    "betta": ((96, 84, 255), (232, 48, 104), (58, 40, 150)),
+    "puffer": ((176, 214, 96), (255, 210, 64), (70, 92, 52)),
+}
+
+# Optional per-cell colour roles, one mask per sprite frame with the same shape.
+# Species with a mask are painted from it; the rest fall back to glyph classes.
+# Roles: b body, a accent, s shadow, h shade (body/shadow midtone), e eye,
+# k dark markings, w pale belly. Masks mirror with their sprite.
+FISH_MARKING: RGB = (62, 68, 104)  # reads as "black" against bright bodies yet stays visible on dark water
+FISH_BELLY: RGB = (236, 240, 230)
+FISH_MASKS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    # Regal blue tang: royal-blue body, black "palette" band, yellow tail.
+    "royal_tang": (
+        ("   kbbbbbbbk   ",
+         "aab  kkkk   ebb",
+         "   bbbbbbbbbb  "),
+        (" a kbbbbbbbk   ",
+         " ab  kkkk   ebb",
+         " a bbbbbbbbbb  "),
+    ),
+    # Freshwater angelfish: silver disc crossed by black vertical bars.
+    "angelfish": (
+        ("      bk      ",
+         "    bbbkbb    ",
+         "aabb  kk  eb  ",
+         "    bbbkbb    ",
+         "      bk      "),
+        ("      bk      ",
+         " a  bbbkbb    ",
+         " abb  kk  eb  ",
+         " a  bbbkbb    ",
+         "      bk      "),
+    ),
+    # Betta: blue body trailing long crimson fins.
+    "betta": (
+        ("   aab  bbbb   ",
+         "aaaaabhhhhh  eb",
+         "   aab  aa bb  ",
+         "  aaaa   aa    "),
+        ("  aaab  bbbb   ",
+         "aaaaabhhhhh  eb",
+         "  aaab  aa bb  ",
+         "   aaaa  aa    "),
+    ),
+    # Pufferfish: spotted olive back, pale belly, yellow tail.
+    "puffer": (
+        ("    bbbbbbb    ",
+         "  bb  s s  ebb ",
+         "aab  s s s   bb",
+         "  wwwwwwwwwww  "),
+        ("    bbbbbbb    ",
+         " abb  s s  ebb ",
+         " ab  s s s   bb",
+         " awwwwwwwwwww  "),
+    ),
 }
 
 # Right-facing animation frames. Spaces are transparent; all glyphs are one
@@ -777,18 +830,25 @@ class OceanScene:
         for fish in sorted(self.fish, key=lambda item: item.base_y):
             frame_index = int(self.elapsed * (2.2 + fish.speed * 0.08) + fish.frame_phase) & 1
             lines = SPRITES[fish.species][frame_index]
+            mask = FISH_MASKS.get(fish.species)
+            mask_lines = mask[frame_index] if mask else None
             if fish.direction < 0:
                 lines = mirror_sprite(lines)
+                if mask_lines:
+                    mask_lines = tuple(line[::-1] for line in mask_lines)
             body, accent, shadow = FISH_COLOURS[fish.species]
             eye = mix_rgb(body, EYE_HIGHLIGHT, 0.7)
             shade = mix_rgb(body, shadow, 0.5)
+            roles = {"b": body, "a": accent, "s": shadow, "h": shade, "e": eye, "k": FISH_MARKING, "w": FISH_BELLY}
             y = int(round(fish.base_y + math.sin(self.elapsed * fish.bob_rate + fish.phase) * fish.bob_height))
             x = int(round(fish.x))
             for row, line in enumerate(lines):
                 for column, char in enumerate(line):
                     if char == " ":
                         continue
-                    if char in FISH_ACCENT_GLYPHS:
+                    if mask_lines:
+                        colour = roles[mask_lines[row][column]]
+                    elif char in FISH_ACCENT_GLYPHS:
                         colour = accent
                     elif char in FISH_EYE_GLYPHS:
                         colour = eye

@@ -147,6 +147,32 @@ class RendererTests(unittest.TestCase):
                     self.assertEqual(eyes, 1)
                     self.assertTrue(all(line.isascii() for line in frame))
 
+    def test_colour_masks_cover_every_visible_cell_of_their_sprite(self) -> None:
+        for species, masks in AQUARIUM.FISH_MASKS.items():
+            for frame, mask in zip(AQUARIUM.SPRITES[species], masks, strict=True):
+                with self.subTest(species=species, frame=frame):
+                    self.assertEqual([len(line) for line in mask], [len(line) for line in frame])
+                    for line, roles in zip(frame, mask):
+                        for char, role in zip(line, roles):
+                            if char != " ":
+                                self.assertIn(role, "bashekw")
+
+    def test_royal_tang_draws_a_yellow_tail_and_dark_band_in_both_directions(self) -> None:
+        config = AQUARIUM.normalise_config({"species": {key: 0 for key in AQUARIUM.SPRITES}})
+        config["species"]["royal_tang"] = 1
+        body, accent, _ = AQUARIUM.FISH_COLOURS["royal_tang"]
+        for direction in (1, -1):
+            scene = AQUARIUM.OceanScene(80, 24, config, seed=3)
+            fish = scene.fish[0]
+            fish.direction, fish.x = direction, 30
+            canvas = AQUARIUM.FrameBuffer(80, 24)
+            scene._draw_fish(canvas)
+            colours = {colour for row in canvas.colours for colour in row}
+            with self.subTest(direction=direction):
+                self.assertIn(accent, colours)
+                self.assertIn(AQUARIUM.FISH_MARKING, colours)
+                self.assertIn(body, colours)
+
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
