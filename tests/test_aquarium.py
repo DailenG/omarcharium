@@ -224,14 +224,95 @@ class RendererTests(unittest.TestCase):
         self.assertEqual(scene.render().plain(), without_notice)
         self.assertNotIn("OMARCHARIUM", without_notice)
         self.assertNotIn("BIOMASS", without_notice)
-        self.assertNotIn("returns to surface", without_notice)
+        self.assertNotIn("×", without_notice)
 
         config["art"]["showTelemetry"] = True
         with_status = scene.render().plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
         self.assertIn("custom image unavailable", with_status)
+        # The dismissal hint is a single corner glyph, not a sentence.
+        self.assertNotIn("returns to surface", with_status)
+        lines = with_status.split("\n")
+        self.assertEqual(with_status.count("×"), 1)
+        self.assertIn("×", lines[-1])
+
+    def test_exit_hint_follows_pointer_motion_setting_without_changing_glyph(self) -> None:
+        base = {
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"showTelemetry": True},
+        }
+        for pointer_motion in (True, False):
+            base["integration"] = {"exitOnPointerMotion": pointer_motion}
+            scene = AQUARIUM.OceanScene(
+                100, 28, AQUARIUM.normalise_config(base), seed=11,
+            )
+            rendered = scene.render().plain()
+            with self.subTest(exit_on_pointer_motion=pointer_motion):
+                self.assertEqual(rendered.count("×"), 1)
+                self.assertIn("×", rendered.split("\n")[-1])
+
+    def test_fish_sprites_carry_detail_one_forward_eye_and_stable_frames(self) -> None:
+        eye_glyphs = "oO@"
+        for species, frames in AQUARIUM.SPRITES.items():
+            with self.subTest(species=species):
+                for frame in frames:
+                    width = max(len(line) for line in frame)
+                    self.assertGreaterEqual(width, 12)
+                    self.assertLessEqual(width, 15)
+                    eyes = sum(line.count(glyph) for line in frame for glyph in eye_glyphs)
+                    self.assertEqual(eyes, 1, "each frame shows exactly one eye")
+                    lengths = {len(line) for line in frame}
+                    self.assertEqual(len(lengths), 1, "lines share one width")
+                self.assertEqual(len(frames[0]), len(frames[1]), "frames share one height")
+                self.assertNotEqual(frames[0], frames[1], "frames animate")
+                mirror_safe = set("<>/\\(){}[]") | set("=|~_-'oO@#:.,v^wY ")
+                for frame in frames:
+                    for line in frame:
+                        self.assertLessEqual(set(line), mirror_safe)
+
+    def test_configuration_accepts_the_new_palette_depths(self) -> None:
+        for palette in ("abyss", "sunset"):
+            with self.subTest(palette=palette):
+                config = AQUARIUM.normalise_config({"art": {"palette": palette}})
+                self.assertEqual(config["art"]["palette"], palette)
+
+    def test_abyss_and_sunset_are_characterised_not_recoloured_midnights(self) -> None:
+        abyss = AQUARIUM.PALETTES["abyss"]
+        sunset = AQUARIUM.PALETTES["sunset"]
+
+        self.assertLessEqual(max(abyss["background"]), 5, "abyss stays near-black")
+        self.assertEqual(abyss["caustic"][0], 0)
+        self.assertGreater(abyss["caustic"][1], 200, "abyss caustics are bioluminescent cyan")
+        self.assertGreater(abyss["coral"][0], 200, "abyss coral glows")
+
+        background_red, _, background_blue = sunset["background"]
+        self.assertGreater(background_red, background_blue + 12, "sunset runs warm")
+        self.assertGreater(
+            sunset["water"][0] - sunset["water"][2], 100, "sunset water is golden",
+        )
+
+    def test_seafloor_scatters_decorations_beyond_the_landmark_rocks(self) -> None:
+        base = {
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"reefDensity": 50},
+            "backdrop": {"source": "plain", "effectsEnabled": False},
+        }
+        scene = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7)
+        rendered = scene.render().plain()
+
+        self.assertIn("(@)", rendered, "a spiral shell rests on the sand")
+        self.assertIn("\\*/", rendered, "a starfish rests on the sand")
+        self.assertIn("(_~._)", rendered, "an extra rock silhouette varies the floor")
+        self.assertIn("www", rendered, "seagrass tufts cluster on the floor")
+
+        base["art"]["reefDensity"] = 0
+        bare = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
+        self.assertIn("(@)", bare, "shells and starfish are unconditional floor furniture")
+        self.assertIn("\\*/", bare)
+        self.assertNotIn("www", bare, "seagrass is sea flora and follows reef density")
+        self.assertNotIn("(##)", bare, "coral clusters are sea flora and follow reef density")
+
 
 
 class RasterBackdropTests(unittest.TestCase):

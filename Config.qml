@@ -65,7 +65,9 @@ Item {
     { key: "lagoon", label: "LAGOON", accent: "#5ce6df", deep: "#061b25" },
     { key: "midnight", label: "MIDNIGHT", accent: "#8ea7ff", deep: "#070b1d" },
     { key: "coral", label: "CORAL", accent: "#ff956f", deep: "#200b1b" },
-    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" }
+    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" },
+    { key: "abyss", label: "ABYSS", accent: "#00ffe5", deep: "#010104" },
+    { key: "sunset", label: "SUNSET", accent: "#ffe896", deep: "#1a0c05" }
   ]
 
   function paletteAccent(key) {
@@ -786,7 +788,7 @@ Item {
                 Rectangle {
                   id: paletteChip
                   required property var modelData
-                  width: Math.floor((content.width - 32 - 24) / 4)
+                  width: Math.floor((content.width - 32 - 8 * (root.paletteDefinitions.length - 1)) / root.paletteDefinitions.length)
                   height: 34
                   radius: 7
                   color: root.config.art.palette === paletteChip.modelData.key ? paletteChip.modelData.accent : "#16ffffff"

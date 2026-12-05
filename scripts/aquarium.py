@@ -68,6 +68,16 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (1, 1, 4), "water": (5, 8, 18), "caustic": (0, 255, 229),
+        "sand": (11, 11, 16), "rock": (4, 5, 9), "kelp": (14, 34, 44),
+        "coral": (255, 60, 180), "dim": (2, 4, 7), "text": (160, 255, 244),
+    },
+    "sunset": {
+        "background": (26, 12, 5), "water": (206, 120, 38), "caustic": (255, 232, 150),
+        "sand": (232, 184, 108), "rock": (104, 58, 26), "kelp": (170, 154, 56),
+        "coral": (255, 110, 64), "dim": (96, 48, 18), "text": (255, 236, 186),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -75,50 +85,109 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
     "clownfish": ((255, 132, 48), (255, 239, 191), (156, 54, 35)),
     "angelfish": ((242, 229, 175), (97, 208, 220), (147, 118, 94)),
     "discus": ((255, 92, 174), (80, 224, 211), (126, 52, 130)),
-    "butterflyfish": ((255, 225, 70), (255, 250, 202), (44, 67, 79)),
-    "royal_tang": ((65, 137, 255), (255, 227, 62), (20, 55, 138)),
+    "butterflyfish": ((255, 225, 70), (44, 67, 79), (255, 250, 202)),
+    "royal_tang": ((20, 55, 138), (255, 227, 62), (65, 137, 255)),
     "betta": ((187, 93, 255), (64, 224, 239), (106, 43, 148)),
     "puffer": ((164, 232, 101), (255, 222, 90), (62, 104, 63)),
 }
 
 # Right-facing animation frames. Spaces are transparent; all glyphs are one
-# terminal cell wide so geometry is stable under any monospace font.
+# terminal cell wide so geometry is stable under any monospace font. Every
+# frame carries exactly one eye glyph from "oO@", drawn in the species accent
+# colour; "_.'~-:" shading marks fins and bellies; bands use "#=|".
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        ("    __       ",
+         "<~~~==---o_)>"),
+        ("     __      ",
+         "<~~~=----o_)>"),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        ("    .-----.    ",
+         "<~~=#---o#--=)>",
+         "    '-----'    "),
+        ("   .------.    ",
+         "<~~=#---o#--#)>",
+         "   '------'    "),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        ("        /\\    ",
+         "     __/ |    ",
+         "<~~==---o|__)>",
+         "     __\\ |    ",
+         "        \\/    "),
+        ("        /\\    ",
+         "      _/ |    ",
+         "<~~==---o|__)>",
+         "      _\\ |    ",
+         "        \\/    "),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        ("    .-----.  ",
+         "<~~(|==o==|)>",
+         "    '-----'  "),
+        ("    .-----.  ",
+         "<~=~(|=o==|)>",
+         "    '-----'  "),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        ("     _/\\_     ",
+         "<~~==/##\\___  ",
+         "  |==#o#==)>  ",
+         "    \\##/      "),
+        ("      /\\      ",
+         "<~<==/##\\___  ",
+         "  |==#o#==)>  ",
+         "    \\##/      "),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        ("    .-----.   ",
+         "<===---__o__)>",
+         "    '-----'   "),
+        ("   .------.   ",
+         "<====--__o__)>",
+         "   '------'   "),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        ("       __     ",
+         "<~~~~~~__o\\)> ",
+         "  ~~~~~~~     ",
+         "    ~~~       "),
+        ("      ___     ",
+         "<==~~~~__o\\)> ",
+         "   ~~~~~~     ",
+         "     ~~~      "),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        ("    ^-^-^-^-^ ",
+         "<~~~(=:-O=.)> ",
+         "    v-v-v-v-v "),
+        ("    -^-^-^-^- ",
+         "<~=~(=:-O=.)> ",
+         "    -v-v-v-v- "),
     ),
 }
 
 MIRROR_TABLE = str.maketrans("<>/\\(){}[]", "><\\/)(}{][")
+
+# Seafloor furniture: (glyph, palette key, minimum reef density) sequences
+# placed in the gaps between the landmark rocks and the central coral. Shells
+# and starfish scatter unconditionally; seagrass and coral clusters are sea
+# flora and follow the reef density setting.
+FLOOR_DECOR: tuple[tuple[tuple[str, str, int], ...], ...] = (
+    (
+        ("(@)", "sand", 0), ("www", "kelp", 15), ("(_~._)", "rock", 0),
+        ("\\*/", "coral", 0), ("(o)", "sand", 0),
+    ),
+    (
+        ("\\*/", "coral", 0), ("(o)", "sand", 0), ("(_~._)", "rock", 0),
+        ("www", "kelp", 15), ("._/\\_.", "rock", 0),
+    ),
+    (
+        ("(##)", "coral", 25), ("\\*/", "coral", 0), ("(o)", "sand", 0),
+        ("www", "kelp", 15), ("._/\\_.", "rock", 0),
+    ),
+)
 
 
 def mirror_sprite(lines: Iterable[str]) -> tuple[str, ...]:
@@ -598,8 +667,36 @@ class OceanScene:
                 for fx in (max(14, self.width // 8), min(self.width - 16, self.width * 7 // 8)):
                     canvas.text(fx, floor - 1, "\\|/", palette["coral"])
 
+        self._draw_floor_decor(canvas)
         for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
             canvas.text(rock_x, floor, glyph, palette["rock"])
+
+    def _draw_floor_decor(self, canvas: FrameBuffer) -> None:
+        """Scatter shells, starfish, seagrass, and extra rock silhouettes
+        in the gaps between the landmark rocks so the seafloor reads as
+        collected debris rather than one repeated rock pattern."""
+        palette = self.palette
+        floor = self.height - 3
+        reef_density = self.config["art"].get("reefDensity", self.config["art"].get("vegetationVolume", 50))
+        gaps = (
+            (8, self.width // 3 - 2),
+            (self.width // 3 + 7, self.width // 2 - 9),
+            (self.width // 2 + 9, self.width - 13),
+        )
+        for (low, high), items in zip(gaps, FLOOR_DECOR):
+            usable = high - low + 1
+            if usable < 3:
+                continue
+            count = min(len(items), max(1, usable // 7))
+            step = (usable - 7) / max(1, count - 1)
+            for index in range(count):
+                glyph, key, minimum_density = items[index]
+                if reef_density < minimum_density:
+                    continue
+                x = low + int(index * step)
+                if x + len(glyph) - 1 > high:
+                    continue
+                canvas.text(x, floor, glyph, palette[key])
 
     def _draw_bubbles(self, canvas: FrameBuffer) -> None:
         palette = self.palette
@@ -624,7 +721,7 @@ class OceanScene:
                         continue
                     if char in "oO@#=|":
                         colour = accent
-                    elif char in "_.'~-":
+                    elif char in "_.'~-:":
                         colour = shadow
                     else:
                         colour = body
@@ -640,13 +737,9 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        # Minimal dismissal glyph in the lower-right corner: any key or click
+        # returns to the surface, plus pointer motion when enabled.
+        canvas.put(self.width - 2, self.height - 1, "×", palette["dim"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:
