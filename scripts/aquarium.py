@@ -88,7 +88,7 @@ PALETTES: dict[str, dict[str, RGB]] = {
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
     "neon_tetra": ((52, 219, 255), (245, 76, 126), (157, 245, 255)),
     "clownfish": ((255, 132, 48), (255, 239, 191), (156, 54, 35)),
-    "angelfish": ((226, 230, 236), (242, 229, 175), (120, 126, 140)),
+    "angelfish": ((242, 229, 175), (97, 208, 220), (147, 118, 94)),
     "discus": ((255, 92, 174), (80, 224, 211), (126, 52, 130)),
     "butterflyfish": ((255, 225, 70), (255, 250, 202), (44, 67, 79)),
     "royal_tang": ((38, 98, 240), (255, 212, 0), (22, 52, 150)),
@@ -111,19 +111,6 @@ FISH_MASKS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
         (" a kbbbbbbbk   ",
          " ab  kkkk   ebb",
          " a bbbbbbbbbb  "),
-    ),
-    # Freshwater angelfish: silver disc crossed by black vertical bars.
-    "angelfish": (
-        ("      bk      ",
-         "    bbbkbb    ",
-         "aabb  kk  eb  ",
-         "    bbbkbb    ",
-         "      bk      "),
-        ("      bk      ",
-         " a  bbbkbb    ",
-         " abb  kk  eb  ",
-         " a  bbbkbb    ",
-         "      bk      "),
     ),
     # Betta: blue body trailing long crimson fins.
     "betta": (
