@@ -65,8 +65,14 @@ Item {
     { key: "lagoon", label: "LAGOON", accent: "#5ce6df", deep: "#061b25" },
     { key: "midnight", label: "MIDNIGHT", accent: "#8ea7ff", deep: "#070b1d" },
     { key: "coral", label: "CORAL", accent: "#ff956f", deep: "#200b1b" },
-    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" }
+    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" },
+    { key: "abyss", label: "ABYSS", accent: "#2ef2ff", deep: "#010208" },
+    { key: "sunset", label: "SUNSET", accent: "#ffc64f", deep: "#1c0b07" },
+    { key: "sepia", label: "SEPIA", accent: "#e2bd86", deep: "#140e09" }
   ]
+  readonly property int paletteColumns: 4
+  readonly property int paletteRows: Math.max(1, Math.ceil(paletteDefinitions.length / paletteColumns))
+  readonly property int paletteExtraHeight: (paletteRows - 1) * 42
 
   function paletteAccent(key) {
     for (var i = 0; i < paletteDefinitions.length; i++)
@@ -764,7 +770,7 @@ Item {
 
           Rectangle {
             width: parent.width
-            height: 258
+            height: 258 + root.paletteExtraHeight
             radius: 11
             color: "#160c252d"
             border.width: 1
@@ -778,15 +784,17 @@ Item {
               font.pixelSize: 12
               font.bold: true
             }
-            Row {
+            Grid {
               x: 16; y: 43
-              spacing: 8
+              columns: root.paletteColumns
+              columnSpacing: 8
+              rowSpacing: 8
               Repeater {
                 model: root.paletteDefinitions
                 Rectangle {
                   id: paletteChip
                   required property var modelData
-                  width: Math.floor((content.width - 32 - 24) / 4)
+                  width: Math.floor((content.width - 32 - (root.paletteColumns - 1) * 8) / root.paletteColumns)
                   height: 34
                   radius: 7
                   color: root.config.art.palette === paletteChip.modelData.key ? paletteChip.modelData.accent : "#16ffffff"
@@ -808,12 +816,12 @@ Item {
               }
             }
 
-            Text { x: 16; y: 96; text: "BUBBLE DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
-            Text { x: 16; y: 143; text: "CURRENT VELOCITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
-            Text { x: 16; y: 190; text: "REEF DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 96 + root.paletteExtraHeight; text: "BUBBLE DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 143 + root.paletteExtraHeight; text: "CURRENT VELOCITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 190 + root.paletteExtraHeight; text: "REEF DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 88 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 88 + root.paletteExtraHeight }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -829,7 +837,7 @@ Item {
             }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 135 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 135 + root.paletteExtraHeight }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -845,7 +853,7 @@ Item {
             }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 182 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 182 + root.paletteExtraHeight }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -861,14 +869,14 @@ Item {
             }
 
             Rectangle {
-              x: 16; y: 228
+              x: 16; y: 228 + root.paletteExtraHeight
               width: 18; height: 18; radius: 4
               color: root.config.art.showTelemetry ? root.accent : "transparent"
               border.width: 1; border.color: root.accent
               Text { anchors.centerIn: parent; text: root.config.art.showTelemetry ? "✓" : ""; color: "#061219"; font.family: root.fontFamily; font.pixelSize: 13; font.bold: true }
               MouseArea { anchors.fill: parent; onClicked: root.changeArt("showTelemetry", !root.config.art.showTelemetry) }
             }
-            Text { x: 43; y: 230; text: "show status display"; color: "#78959d"; font.family: root.fontFamily; font.pixelSize: 10 }
+            Text { x: 43; y: 230 + root.paletteExtraHeight; text: "show status display"; color: "#78959d"; font.family: root.fontFamily; font.pixelSize: 10 }
           }
           Text {
             text: "BACKDROP LAYERS"

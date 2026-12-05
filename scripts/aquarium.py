@@ -68,6 +68,21 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (1, 2, 6), "water": (16, 42, 74), "caustic": (46, 242, 255),
+        "sand": (36, 52, 78), "rock": (24, 34, 54), "kelp": (32, 214, 178),
+        "coral": (196, 82, 255), "dim": (22, 46, 68), "text": (145, 248, 255),
+    },
+    "sunset": {
+        "background": (24, 10, 8), "water": (156, 74, 38), "caustic": (255, 198, 79),
+        "sand": (235, 174, 94), "rock": (108, 54, 42), "kelp": (158, 168, 66),
+        "coral": (255, 106, 74), "dim": (118, 58, 38), "text": (255, 224, 150),
+    },
+    "sepia": {
+        "background": (16, 11, 7), "water": (116, 86, 56), "caustic": (226, 189, 134),
+        "sand": (188, 152, 104), "rock": (88, 67, 48), "kelp": (138, 122, 74),
+        "coral": (196, 118, 76), "dim": (82, 62, 42), "text": (238, 212, 170),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -81,42 +96,146 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
     "puffer": ((164, 232, 101), (255, 222, 90), (62, 104, 63)),
 }
 
-# Right-facing animation frames. Spaces are transparent; all glyphs are one
-# terminal cell wide so geometry is stable under any monospace font.
+# Right-facing animation frames (12-15 cells wide). Spaces are transparent;
+# all glyphs are printable single-cell ASCII and every row in a frame has
+# equal width so horizontal mirroring stays vertically aligned.
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        (
+            "\\   .--/\\-. ",
+            " >===((:=o)>",
+            "/   '--v--' ",
+        ),
+        (
+            " \\  .--/\\-. ",
+            "~>===((:=o)>",
+            " /  '--v--' ",
+        ),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        (
+            "   .--^^^-.  ",
+            "(\\~|::|::|o\\ ",
+            "(/~|::|::|_)>",
+            "   '--vvv-'  ",
+        ),
+        (
+            "   .---^^-.  ",
+            "{~\\|::|::|o\\ ",
+            "{~/|::|::|_)>",
+            "   '---vv-'  ",
+        ),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        (
+            "  .___/|\\    ",
+            " _/|:|:|:\\   ",
+            ">=<|:|:|:(o)>",
+            " \\_|:|:|:/   ",
+            "  '---\\|/    ",
+        ),
+        (
+            " ~___/|\\     ",
+            " _/|:|:|:\\   ",
+            ">~<|:|:|:(o)>",
+            " \\_|:|:|:/   ",
+            " ~---\\|/     ",
+        ),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        (
+            "   .-=====-. ",
+            "\\_/~:=:=:(o\\ ",
+            "/-\\~:=:=:._)>",
+            "   '-=====-' ",
+        ),
+        (
+            "   .-=====-. ",
+            "~\\/~=:==:(o\\ ",
+            "~/\\~=:==:._)>",
+            "   '-=====-' ",
+        ),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        (
+            "   _/\\/\\/\\.  ",
+            "\\-/#::#::|o\\ ",
+            "/-\\#::#::|_=>",
+            "   '-\\__/-'  ",
+        ),
+        (
+            "   _/\\/\\/\\.  ",
+            "\\~/#::#::|o\\ ",
+            "/~\\#::#::|_=>",
+            "   '-\\__/-'  ",
+        ),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        (
+            "\\=  .---^^^-. ",
+            " |==((::::(o)>",
+            "/=  '---___-' ",
+        ),
+        (
+            " \\= .---^^^-. ",
+            "=|==((::::(o)>",
+            " /= '---___-' ",
+        ),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        (
+            "   .~~~~/^^^-. ",
+            "<~~~~==((::(o)>",
+            " ~~~~/~~\\____/ ",
+            "   ~~~~\\_/     ",
+        ),
+        (
+            "  ~-~~~~/^^^-. ",
+            "<~~~=~=((::(o)>",
+            "  ~~~~/~\\____/ ",
+            "  ~~~~~\\_/     ",
+        ),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        (
+            "   .-^-^-^-. ",
+            "\\=/ :*:.:(O\\ ",
+            "/-\\ :.~.:._)>",
+            "   '-v-v-v-' ",
+        ),
+        (
+            "   .-^-^-^-. ",
+            "|~/ :*:.:(O\\ ",
+            "|~\\ :.-.:._)>",
+            "   '-v-v-v-' ",
+        ),
     ),
 }
+
+ROCK_FORMATIONS: tuple[tuple[str, ...], ...] = (
+    (" .---. ", "(.:.:.)"),
+    ("  .--.  ", ".(====)."),
+    (" .-^^-. ", "(__::__)"),
+    (" .--. ", "(_.._)"),
+    ("  .^.  ", ".(:::)."),
+    ("(o..o)",),
+)
+
+SHELL_SPRITES: tuple[str, ...] = ("(@)", "(@>", "<@)", "(w)", "(.v.)")
+
+STARFISH_SPRITES: tuple[tuple[str, ...], ...] = (
+    (" ^ ", "<*>"),
+    (">*<",),
+    (" * ", "<+>"),
+)
+
+CORAL_MOUNDS: tuple[tuple[str, ...], ...] = (
+    (" .~~~. ", "(=~=~=)"),
+    ("o o o", "| | |"),
+    (" .=. ", "(~~~)"),
+)
+
+EXIT_HINT_GLYPH = "×"
 
 MIRROR_TABLE = str.maketrans("<>/\\(){}[]", "><\\/)(}{][")
 
@@ -367,18 +486,25 @@ class OceanScene:
     def __init__(self, width: int, height: int, config: dict[str, Any], seed: int) -> None:
         self.width, self.height = clamp_dimensions(width, height)
         self.config = config
+        self.seed = seed
         self.rng = random.Random(seed)
         self.elapsed = 0.0
         self.frame = 0
         self.fish: list[Fish] = []
         self.bubbles: list[Bubble] = []
         self.motes: list[Mote] = []
+        self.seafloor_rocks: list[tuple[int, tuple[str, ...]]] = []
+        self.seafloor_shells: list[tuple[int, str]] = []
+        self.seafloor_starfish: list[tuple[int, tuple[str, ...]]] = []
+        self.seafloor_seaweed: list[tuple[int, int, float]] = []
+        self.seafloor_mounds: list[tuple[int, tuple[str, ...]]] = []
         self.backdrop_shades = tuple(
             mix_rgb(self.palette["background"], self.palette["water"], 0.07 + index * 0.025)
             for index in range(8)
         )
         self.backdrop_notice = ""
         self._populate()
+        self._build_seafloor()
 
     @property
     def palette(self) -> dict[str, RGB]:
@@ -433,6 +559,115 @@ class OceanScene:
             phase=self.rng.uniform(0, math.tau),
         )
 
+    def _sand_y(self, x: int) -> int:
+        floor = self.height - 3
+        ridge = int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31))
+        return floor + ridge // 2
+
+    def _build_seafloor(self) -> None:
+        rng = random.Random(self.seed ^ 0x5EA1F00D)
+        self.seafloor_rocks = []
+        self.seafloor_shells = []
+        self.seafloor_starfish = []
+        self.seafloor_seaweed = []
+        self.seafloor_mounds = []
+
+        usable_start = 2
+        usable_end = max(usable_start + 8, self.width - 4)
+        span = max(1, usable_end - usable_start)
+        coral_center = self.width // 2 + int(math.sin(self.width) * self.width * 0.04)
+        occupied: list[tuple[int, int]] = []
+        if self.width >= 56:
+            occupied.append((coral_center - 5, coral_center + 6))
+
+        def overlaps(start: int, end: int, intervals: list[tuple[int, int]], pad: int = 2) -> bool:
+            return any(not (end + pad <= left or start >= right + pad) for left, right in intervals)
+
+        def pick_free_x(
+            width_needed: int,
+            lo: int,
+            hi: int,
+            intervals: list[tuple[int, int]] | None = None,
+            pads: tuple[int, ...] = (2, 1),
+        ) -> int | None:
+            checked = occupied if intervals is None else intervals
+            lo = max(usable_start, lo)
+            hi = min(usable_end - width_needed, hi)
+            if hi < lo:
+                return None
+            for pad in pads:
+                candidates = [x for x in range(lo, hi + 1) if not overlaps(x, x + width_needed, checked, pad=pad)]
+                if candidates:
+                    return rng.choice(candidates)
+            return None
+
+        rock_count = max(2, min(8, span // 28 + 1))
+        rock_order = list(range(len(ROCK_FORMATIONS)))
+        rng.shuffle(rock_order)
+        last_rock_index = -1
+        for slot in range(rock_count):
+            band_start = usable_start + (slot * span) // rock_count
+            band_end = usable_start + ((slot + 1) * span) // rock_count
+            choice = rock_order[slot % len(rock_order)]
+            if choice == last_rock_index:
+                choice = (choice + 1) % len(ROCK_FORMATIONS)
+            last_rock_index = choice
+            sprite = ROCK_FORMATIONS[choice]
+            sprite_w = max(map(len, sprite))
+            x = pick_free_x(sprite_w, band_start, band_end - sprite_w)
+            if x is None:
+                x = pick_free_x(sprite_w, usable_start, usable_end - sprite_w, pads=(1, 0))
+            if x is not None:
+                self.seafloor_rocks.append((x, sprite))
+                occupied.append((x, x + sprite_w))
+
+        coral_zones = list(occupied)
+        if self.width >= 76:
+            left_cx = max(8, self.width // 4)
+            right_cx = min(self.width - 10, self.width * 3 // 4)
+            coral_zones.extend([(left_cx - 3, left_cx + 4), (right_cx - 3, right_cx + 4)])
+
+        mound_slots = max(1, min(6, span // 38))
+        for slot in range(mound_slots):
+            sprite = CORAL_MOUNDS[slot % len(CORAL_MOUNDS)]
+            sprite_w = max(map(len, sprite))
+            band_start = usable_start + (slot * span) // mound_slots
+            band_end = usable_start + ((slot + 1) * span) // mound_slots
+            x = pick_free_x(sprite_w, band_start, band_end - sprite_w, intervals=coral_zones)
+            if x is None:
+                x = pick_free_x(sprite_w, usable_start + 1, usable_end - sprite_w - 1, intervals=coral_zones, pads=(1, 0))
+            if x is not None:
+                self.seafloor_mounds.append((x, sprite))
+                occupied.append((x, x + sprite_w))
+                coral_zones.append((x, x + sprite_w))
+
+        shell_count = max(1, min(8, span // 30))
+        for slot in range(shell_count):
+            glyph = SHELL_SPRITES[(slot + rng.randint(0, len(SHELL_SPRITES) - 1)) % len(SHELL_SPRITES)]
+            x = pick_free_x(len(glyph), usable_start, usable_end - len(glyph), pads=(2, 1, 0))
+            if x is not None:
+                self.seafloor_shells.append((x, glyph))
+                occupied.append((x, x + len(glyph)))
+                coral_zones.append((x, x + len(glyph)))
+
+        starfish_count = max(1, min(5, span // 45))
+        for slot in range(starfish_count):
+            sprite = STARFISH_SPRITES[(slot + rng.randint(0, len(STARFISH_SPRITES) - 1)) % len(STARFISH_SPRITES)]
+            sprite_w = max(map(len, sprite))
+            x = pick_free_x(sprite_w, usable_start, usable_end - sprite_w, pads=(2, 1, 0))
+            if x is not None:
+                self.seafloor_starfish.append((x, sprite))
+                occupied.append((x, x + sprite_w))
+                coral_zones.append((x, x + sprite_w))
+
+        seaweed_slots = max(1, min(8, span // 32))
+        for _ in range(seaweed_slots):
+            x = pick_free_x(3, usable_start + 1, usable_end - 4, intervals=coral_zones, pads=(2, 1, 0))
+            if x is not None:
+                self.seafloor_seaweed.append((x, rng.randint(2, 3), rng.uniform(0, math.tau)))
+                occupied.append((x, x + 3))
+                coral_zones.append((x, x + 3))
+
     def resize(self, width: int, height: int) -> None:
         width, height = clamp_dimensions(width, height)
         if width == self.width and height == self.height:
@@ -440,11 +675,13 @@ class OceanScene:
         self.width = width
         self.height = height
         for fish in self.fish:
+            sprite_height = len(SPRITES[fish.species][0])
             fish.x %= self.width + 20
-            fish.base_y = max(4, min(self.height - 8, fish.base_y))
+            fish.base_y = max(4, min(max(4, self.height - sprite_height - 5), fish.base_y))
         for bubble in self.bubbles:
             bubble.x %= self.width
             bubble.y = max(3, min(self.height - 3, bubble.y))
+        self._build_seafloor()
 
     def update(self, dt: float) -> None:
         dt = min(0.1, max(0.0, dt))
@@ -454,12 +691,14 @@ class OceanScene:
         for fish in self.fish:
             fish.x += fish.direction * fish.speed * current * dt
             sprite_width = max(map(len, SPRITES[fish.species][0]))
+            sprite_height = len(SPRITES[fish.species][0])
+            max_y = max(6, self.height - sprite_height - 5)
             if fish.direction > 0 and fish.x > self.width + sprite_width:
                 fish.x = -sprite_width - self.rng.uniform(0, self.width * 0.25)
-                fish.base_y = self.rng.uniform(5, max(6, self.height - 9))
+                fish.base_y = self.rng.uniform(5, max_y)
             elif fish.direction < 0 and fish.x < -sprite_width * 2:
                 fish.x = self.width + self.rng.uniform(0, self.width * 0.25)
-                fish.base_y = self.rng.uniform(5, max(6, self.height - 9))
+                fish.base_y = self.rng.uniform(5, max_y)
 
         for bubble in self.bubbles:
             bubble.y -= bubble.speed * dt
@@ -537,10 +776,14 @@ class OceanScene:
         floor = self.height - 3
         reef_density = self.config["art"].get("reefDensity", self.config["art"].get("vegetationVolume", 50))
         ratio = reef_density / 100.0
+        rock_highlight = mix_rgb(palette["rock"], palette["sand"], 0.35)
+        shell_colour = mix_rgb(palette["sand"], palette["text"], 0.45)
+        starfish_colour = mix_rgb(palette["coral"], palette["sand"], 0.3)
+        kelp_tip = mix_rgb(palette["kelp"], palette["caustic"], 0.28)
+        coral_shade = mix_rgb(palette["coral"], palette["rock"], 0.35)
 
         for x in range(self.width):
-            ridge = int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31))
-            y = floor + ridge // 2
+            y = self._sand_y(x)
             canvas.put(x, y, "_" if x % 4 else ".", palette["sand"])
             if y + 1 < self.height:
                 canvas.put(x, y + 1, ".", palette["rock"])
@@ -562,7 +805,20 @@ class OceanScene:
                 if 0 <= anchor < self.width:
                     canvas.put(anchor, floor + 1, "Y", palette["kelp"])
 
-            # 2. Central branching coral scales in tiers and height
+            # 2. Low swaying seaweed clusters between kelp stalks
+            seaweed_count = max(1, int(round(len(self.seafloor_seaweed) * ratio)))
+            for wx, cluster_h, phase in self.seafloor_seaweed[:seaweed_count]:
+                base_y = self._sand_y(wx + 1)
+                canvas.text(wx, base_y, "wvw", palette["kelp"])
+                for seg in range(1, cluster_h + 1):
+                    y = base_y - seg
+                    sway = int(round(math.sin(self.elapsed * 0.9 + seg * 0.6 + phase)))
+                    frond = "(" if sway >= 0 else ")"
+                    colour = kelp_tip if seg == cluster_h else palette["kelp"]
+                    canvas.put(wx + sway, y, frond, colour)
+                    canvas.put(wx + 2 + sway, y, frond, colour)
+
+            # 3. Central branching coral scales in tiers and height
             coral_tiers = min(5, max(2, int(round(2 + 3 * ratio))))
             full_coral_lines = (
                 "   \\ | /   ",
@@ -575,31 +831,75 @@ class OceanScene:
             coral_x = self.width // 2 + int(math.sin(self.width) * self.width * 0.04)
             start_y = floor - len(active_coral) + 2
             for row, line in enumerate(active_coral):
-                canvas.text(coral_x - 5, start_y + row, line, palette["coral"])
+                for col, char in enumerate(line):
+                    if char != " ":
+                        canvas.put(coral_x - 5 + col, start_y + row, char, palette["coral"])
 
-            # 3. Secondary left staghorn / fan coral formations
+            # 4. Secondary left staghorn / fan coral formations
             if reef_density >= 35:
                 left_cx = max(8, self.width // 4)
                 left_lines = (" \\ | / ", "--\\|/--", "   Y   ") if reef_density >= 70 else (" \\|/ ", "  Y  ")
                 ly = floor - len(left_lines) + 1
                 for row, line in enumerate(left_lines):
-                    canvas.text(left_cx - len(line) // 2, ly + row, line, palette["coral"])
+                    for col, char in enumerate(line):
+                        if char != " ":
+                            canvas.put(left_cx - len(line) // 2 + col, ly + row, char, palette["coral"])
 
-            # 4. Secondary right table coral / sea plume formations
+            # 5. Secondary right table coral / sea plume formations
             if reef_density >= 55:
                 right_cx = min(self.width - 10, self.width * 3 // 4)
                 right_lines = (" / | \\ ", "--/|\\--", "   Y   ") if reef_density >= 80 else (" /|\\ ", "  Y  ")
                 ry = floor - len(right_lines) + 1
                 for row, line in enumerate(right_lines):
-                    canvas.text(right_cx - len(line) // 2, ry + row, line, palette["coral"])
+                    for col, char in enumerate(line):
+                        if char != " ":
+                            canvas.put(right_cx - len(line) // 2 + col, ry + row, char, palette["coral"])
 
-            # 5. Additional multi-point sea anemones and micro-flora
+            # 6. Low brain coral and tube coral mounds
+            mound_count = max(1, int(round(len(self.seafloor_mounds) * ratio)))
+            for mx, sprite in self.seafloor_mounds[:mound_count]:
+                sprite_w = max(map(len, sprite))
+                base_y = self._sand_y(mx + sprite_w // 2)
+                top_y = base_y - len(sprite) + 1
+                for row, line in enumerate(sprite):
+                    for col, char in enumerate(line):
+                        if char == " ":
+                            continue
+                        colour = palette["coral"] if char in "o~=" else coral_shade
+                        canvas.put(mx + col, top_y + row, char, colour)
+
+            # 7. Additional multi-point sea anemones and micro-flora
             if reef_density >= 75:
                 for fx in (max(14, self.width // 8), min(self.width - 16, self.width * 7 // 8)):
                     canvas.text(fx, floor - 1, "\\|/", palette["coral"])
 
-        for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
-            canvas.text(rock_x, floor, glyph, palette["rock"])
+        # Sculpted, non-repeating rock formations grounded along the sand contour
+        for rx, sprite in self.seafloor_rocks:
+            sprite_w = max(map(len, sprite))
+            base_y = self._sand_y(rx + sprite_w // 2)
+            top_y = base_y - len(sprite) + 1
+            for row, line in enumerate(sprite):
+                for col, char in enumerate(line):
+                    if char == " ":
+                        continue
+                    colour = rock_highlight if char in ":=^o" else palette["rock"]
+                    canvas.put(rx + col, top_y + row, char, colour)
+
+        # Scattered shells and starfish nestled on the sandy seabed
+        for sx, glyph in self.seafloor_shells:
+            base_y = self._sand_y(sx + len(glyph) // 2)
+            canvas.text(sx, base_y, glyph, shell_colour)
+
+        for tx, sprite in self.seafloor_starfish:
+            sprite_w = max(map(len, sprite))
+            base_y = self._sand_y(tx + sprite_w // 2)
+            top_y = base_y - len(sprite) + 1
+            for row, line in enumerate(sprite):
+                for col, char in enumerate(line):
+                    if char == " ":
+                        continue
+                    colour = palette["coral"] if char in "*+" else starfish_colour
+                    canvas.put(tx + col, top_y + row, char, colour)
 
     def _draw_bubbles(self, canvas: FrameBuffer) -> None:
         palette = self.palette
@@ -616,14 +916,20 @@ class OceanScene:
             if fish.direction < 0:
                 lines = mirror_sprite(lines)
             body, accent, shadow = FISH_COLOURS[fish.species]
+            eye_colour = mix_rgb(accent, (255, 255, 255), 0.45)
+            mid_colour = mix_rgb(body, shadow, 0.5)
             y = int(round(fish.base_y + math.sin(self.elapsed * fish.bob_rate + fish.phase) * fish.bob_height))
             x = int(round(fish.x))
             for row, line in enumerate(lines):
                 for column, char in enumerate(line):
                     if char == " ":
                         continue
-                    if char in "oO@#=|":
+                    if char in "oO@":
+                        colour = eye_colour
+                    elif char in "#=|*":
                         colour = accent
+                    elif char in ":;":
+                        colour = mid_colour
                     elif char in "_.'~-":
                         colour = shadow
                     else:
@@ -640,13 +946,8 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        if self.width >= 4:
+            canvas.put(self.width - 2, self.height - 1, EXIT_HINT_GLYPH, palette["dim"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:

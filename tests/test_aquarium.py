@@ -4,6 +4,7 @@ import importlib.util
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +56,34 @@ class ConfigurationTests(unittest.TestCase):
         self.assertFalse(AQUARIUM.normalise_config({})["art"]["showTelemetry"])
         self.assertFalse(AQUARIUM.normalise_config({"art": {"showTelemetry": False}})["art"]["showTelemetry"])
         self.assertTrue(AQUARIUM.normalise_config({"art": {"showTelemetry": True}})["art"]["showTelemetry"])
+
+    def test_all_palettes_are_accepted_and_match_control_room_ui(self) -> None:
+        expected_keys = {"background", "water", "caustic", "sand", "rock", "kelp", "coral", "dim", "text"}
+        for name in ("abyss", "sunset", "sepia"):
+            self.assertIn(name, AQUARIUM.PALETTES)
+
+        for name, colours in AQUARIUM.PALETTES.items():
+            with self.subTest(palette=name):
+                self.assertEqual(set(colours.keys()), expected_keys)
+                for channel, rgb in colours.items():
+                    self.assertEqual(len(rgb), 3, channel)
+                    self.assertTrue(all(0 <= component <= 255 for component in rgb), channel)
+                config = AQUARIUM.normalise_config({"art": {"palette": name}})
+                self.assertEqual(config["art"]["palette"], name)
+
+        # Abyss stays near-black with vivid bioluminescent accents; sunset stays warm and golden.
+        self.assertLessEqual(max(AQUARIUM.PALETTES["abyss"]["background"]), 10)
+        self.assertGreaterEqual(max(AQUARIUM.PALETTES["abyss"]["caustic"]), 200)
+        sunset_r, sunset_g, sunset_b = AQUARIUM.PALETTES["sunset"]["caustic"]
+        self.assertGreater(sunset_r, sunset_g)
+        self.assertGreater(sunset_g, sunset_b)
+
+        # Config.qml paletteDefinitions must expose the exact same palette keys.
+        qml_text = (ROOT / "Config.qml").read_text(encoding="utf-8")
+        match = re.search(r"paletteDefinitions:\s*\[(?P<body>.*?)\]", qml_text, re.DOTALL)
+        self.assertIsNotNone(match)
+        qml_palettes = re.findall(r'key:\s*"([^"]+)"', match.group("body"))
+        self.assertEqual(set(qml_palettes), set(AQUARIUM.PALETTES.keys()))
 
     def test_legacy_vegetation_volume_key_is_accepted_as_reef_density(self) -> None:
         config = AQUARIUM.normalise_config({"art": {"vegetationVolume": 75}})
@@ -135,6 +164,42 @@ class RendererTests(unittest.TestCase):
                 with self.subTest(species=species, frame=frame):
                     self.assertEqual(AQUARIUM.mirror_sprite(AQUARIUM.mirror_sprite(frame)), frame)
 
+    def test_fish_sprites_have_detailed_width_ascii_glyphs_and_eye_placement(self) -> None:
+        for species, frames in AQUARIUM.SPRITES.items():
+            frame_widths = {len(line) for frame in frames for line in frame}
+            with self.subTest(species=species):
+                self.assertEqual(len(frame_widths), 1, "all rows across frames must share one width")
+                width = next(iter(frame_widths))
+                self.assertGreaterEqual(width, 12)
+                self.assertLessEqual(width, 15)
+                for frame in frames:
+                    joined = "".join(frame)
+                    self.assertTrue(all(0x20 <= ord(char) <= 0x7E for char in joined))
+                    self.assertTrue(any(eye in joined for eye in ("o", "O", "@")))
+
+    def test_fish_rendering_applies_multi_tone_shading(self) -> None:
+        config = AQUARIUM.normalise_config({
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "reefDensity": 0, "showTelemetry": False},
+        })
+        config["species"]["clownfish"] = 1
+        scene = AQUARIUM.OceanScene(80, 24, config, seed=11)
+        scene.fish[0].x = 20.0
+        scene.fish[0].base_y = 10.0
+        scene.fish[0].bob_height = 0.0
+        scene.fish[0].direction = 1
+        canvas = AQUARIUM.FrameBuffer(80, 24)
+        scene._draw_fish(canvas)
+
+        used_colours = {
+            colour
+            for row in canvas.colours
+            for colour in row
+            if colour is not None
+        }
+        # Expect body, accent, shadow, mid-shade, and bright eye highlight.
+        self.assertGreaterEqual(len(used_colours), 5)
+
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -213,6 +278,38 @@ class RendererTests(unittest.TestCase):
         self.assertGreater(dense_stalk_chars, low_stalk_chars * 2)
         self.assertGreater(dense_coral_chars, low_coral_chars * 2)
 
+    def test_seafloor_includes_varied_rocks_shells_starfish_and_reef_clusters(self) -> None:
+        config = AQUARIUM.normalise_config({
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "reefDensity": 0, "showTelemetry": False},
+        })
+        bare_scene = AQUARIUM.OceanScene(100, 28, config, seed=7)
+        bare_plain = bare_scene.render().plain()
+        # Varied non-repeating rocks replace the old repetitive bracket blocks.
+        self.assertNotIn("[__]", bare_plain)
+        self.assertNotIn("[___]", bare_plain)
+        self.assertGreaterEqual(len({sprite for _, sprite in bare_scene.seafloor_rocks}), 3)
+        for prev, nxt in zip(bare_scene.seafloor_rocks, bare_scene.seafloor_rocks[1:]):
+            self.assertNotEqual(prev[1], nxt[1])
+        self.assertGreaterEqual(len(bare_scene.seafloor_shells), 2)
+        self.assertGreaterEqual(len(bare_scene.seafloor_starfish), 1)
+        self.assertTrue(any(glyph in bare_plain for glyph in AQUARIUM.SHELL_SPRITES))
+        self.assertTrue(any(line in bare_plain for sprite in AQUARIUM.STARFISH_SPRITES for line in sprite))
+
+        config["art"]["reefDensity"] = 60
+        lush_scene = AQUARIUM.OceanScene(100, 28, config, seed=7)
+        lush_plain = lush_scene.render().plain()
+        self.assertIn("wvw", lush_plain)
+        self.assertTrue(
+            any(line.strip() in lush_plain for sprite in AQUARIUM.CORAL_MOUNDS for line in sprite)
+        )
+
+        # Resizing rebuilds seafloor placement within the new bounds.
+        lush_scene.resize(60, 22)
+        resized = lush_scene.render().plain().split("\n")
+        self.assertEqual(len(resized), 22)
+        self.assertTrue(all(len(line) <= 60 for line in resized))
+
     def test_status_display_controls_all_text_including_backdrop_notice(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -225,13 +322,25 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("OMARCHARIUM", without_notice)
         self.assertNotIn("BIOMASS", without_notice)
         self.assertNotIn("returns to surface", without_notice)
+        self.assertNotIn(AQUARIUM.EXIT_HINT_GLYPH, without_notice)
 
         config["art"]["showTelemetry"] = True
-        with_status = scene.render().plain()
+        canvas = scene.render()
+        with_status = canvas.plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
+        self.assertNotIn("returns to surface", with_status)
+        self.assertEqual(canvas.chars[-1][-2], AQUARIUM.EXIT_HINT_GLYPH)
         self.assertIn("custom image unavailable", with_status)
+
+        # Minimal corner exit hint renders cleanly even on narrow terminals and when pointer-motion exit is off.
+        narrow_cfg = AQUARIUM.normalise_config({
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "reefDensity": 0, "showTelemetry": True},
+            "integration": {"exitOnPointerMotion": False},
+        })
+        narrow_canvas = AQUARIUM.OceanScene(40, 16, narrow_cfg, seed=3).render()
+        self.assertEqual(narrow_canvas.chars[-1][-2], AQUARIUM.EXIT_HINT_GLYPH)
 
 
 class RasterBackdropTests(unittest.TestCase):
