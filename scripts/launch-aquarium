@@ -14,22 +14,24 @@ mode=${1:-}
 stay_awake_state="$HOME/.local/state/omarchy/indicators/stay-awake"
 current_uid=$(id -u)
 
+# Omarchy 4.6 screensaver is a Rust layer-shell binary at
+# /usr/lib/omarchy-screensaver/omarchy-screensaver with layer namespace
+# org.omarchy.screensaver. Detect it by process path and layer namespace,
+# not by terminal client class.
 screensaver_process_running() {
-  # Scope to the invoking user: an unscoped `pgrep -f` would also match a
-  # different local user's process that merely contains this application id
-  # in its own command line, letting them silently suppress our launches.
-  pgrep -u "$current_uid" -f '[o]rg.omarchy.screensaver' >/dev/null 2>&1
+  pgrep -u "$current_uid" -f '/usr/lib/omarchy-screensaver/omarchy-screensaver' >/dev/null 2>&1
 }
 
-screensaver_window_open() {
-  # hyprctl only ever talks to the invoking user's own compositor instance,
-  # so this check is inherently scoped to the current session.
+screensaver_layer_active() {
   command -v hyprctl >/dev/null 2>&1 || return 1
   command -v jq >/dev/null 2>&1 || return 1
-  hyprctl clients -j 2>/dev/null | jq -e 'any(.[]?; .class == "org.omarchy.screensaver")' >/dev/null 2>&1
+  hyprctl layers -j 2>/dev/null \
+    | jq -e '[.. | objects | select(.namespace? == "org.omarchy.screensaver")] | length > 0' >/dev/null 2>&1
 }
 
-if screensaver_process_running || screensaver_window_open; then
+# Our own terminals also carry class org.omarchy.screensaver; check both
+# stock detection paths before deciding the screen is already covered.
+if screensaver_process_running || screensaver_layer_active; then
   exit 0
 fi
 
@@ -94,30 +96,41 @@ while read -r monitor special_workspace; do
   [[ $monitor =~ ^[A-Za-z0-9_.-]+$ ]] || continue
   [[ -z $special_workspace || $special_workspace =~ ^special:[A-Za-z0-9_.-]+$ ]] || continue
   hypr_focus_monitor "$monitor"
-  workspace=${special_workspace:-special:screensaver-$monitor}
+  # Omarchy 4.6 removed the special:screensaver workspace rule. Use a
+  # dedicated special workspace per monitor and force fullscreen so the
+  # aquarium covers the output without relying on host window rules.
+  workspace="special:omarcharium-$monitor"
   case "$terminal" in
     *Alacritty*)
       hypr_exec "$workspace" alacritty --class=org.omarchy.screensaver \
-        --config-file "$OMARCHY_PATH/default/alacritty/screensaver.toml" \
         -e python3 "$renderer"
       ;;
     *ghostty*)
       hypr_exec "$workspace" ghostty --class=org.omarchy.screensaver \
-        --config-file="$OMARCHY_PATH/default/ghostty/screensaver" \
-        --font-size=16 -e python3 "$renderer"
+        --font-size=16 --window-padding-x=0 --window-padding-y=0 \
+        --background-opacity=1 --window-decoration=false \
+        -e python3 "$renderer"
       ;;
     *foot*)
       hypr_exec "$workspace" foot --app-id=org.omarchy.screensaver \
-        --config="$OMARCHY_PATH/default/foot/screensaver.ini" \
         -e python3 "$renderer"
       ;;
     *kitty*)
       hypr_exec "$workspace" kitty --class=org.omarchy.screensaver \
         --override font_size=16 --override window_padding_width=0 \
+        --override background_opacity=1 --override hide_window_decorations=yes \
         -e python3 "$renderer"
       ;;
   esac
   wait_for_window
 done < <(hyprctl monitors -j | jq -r '.[] | "\(.name) \(.specialWorkspace.name)"')
+
+# Fullscreen every aquarium window we just spawned. The window class is
+# org.omarchy.screensaver so this targets only our terminals, not the
+# stock layer-shell screensaver (which has no client window).
+for address in $(hyprctl clients -j | jq -r '.[] | select(.class == "org.omarchy.screensaver") | .address'); do
+  hyprctl dispatch "hl.dsp.window.fullscreen({ mode = \"fullscreen\", action = \"set\", window = \"address:'$address'\" })" >/dev/null 2>&1 \
+    || hyprctl dispatch fullscreen 1 "address:$address" >/dev/null 2>&1 || true
+done
 
 hypr_focus_monitor "$focused"

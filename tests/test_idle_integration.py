@@ -394,7 +394,7 @@ class LaunchAquariumDecisionTests(unittest.TestCase):
             pgrep = bin_dir / "pgrep"
             pgrep.write_text(
                 "#!/usr/bin/env bash\n"
-                '[[ " $* " == *" -u "*" -f [o]rg.omarchy.screensaver"* ]]\n',
+                '[[ " $* " == *" -u "*" -f /usr/lib/omarchy-screensaver/omarchy-screensaver"* ]]\n',
                 encoding="utf-8",
             )
             pgrep.chmod(0o755)
@@ -453,8 +453,8 @@ class LaunchAquariumWorkspaceTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             launches = [line for line in log_path.read_text().splitlines() if "exec_cmd" in line]
             self.assertEqual(len(launches), 2)
-            self.assertIn("[workspace special:screensaver-HDMI-A-1]", launches[0])
-            self.assertIn("[workspace special:scratchpad]", launches[1])
+            self.assertIn("[workspace special:omarcharium-HDMI-A-1]", launches[0])
+            self.assertIn("[workspace special:omarcharium-HDMI-A-2]", launches[1])
 
 
 if __name__ == "__main__":

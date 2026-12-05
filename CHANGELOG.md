@@ -4,6 +4,14 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## Unreleased
 
+## [1.2.0] - 2026-12-04
+
+### Fixed
+
+- Detect the Omarchy 4.6 native screensaver by process path and layer namespace instead of terminal client class.
+- Remove dead terminal `--config-file` paths for alacritty, ghostty, and foot screensaver configs removed in Omarchy 4.6.
+- Use dedicated `special:omarcharium-<monitor>` workspaces with explicit fullscreen instead of the removed `special:screensaver` window rule.
+
 ## [1.1.0] - 2026-10-25
 
 ### Fixed
@@ -148,6 +156,7 @@ All notable changes are documented here. This project follows [Semantic Versioni
 - Deterministic renderer snapshots, configuration normalization, and behavioral tests.
 - Marketplace manifest, preview artwork, actual screenshots, contributor guide, security policy, and CI validation.
 
+[1.2.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.2.0
 [1.1.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.1.0
 [1.0.12]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.12
 [1.0.11]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.11
