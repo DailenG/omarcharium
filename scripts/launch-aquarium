@@ -127,9 +127,15 @@ done < <(hyprctl monitors -j | jq -r '.[] | "\(.name) \(.specialWorkspace.name)"
 
 # Fullscreen every aquarium window we just spawned. The window class is
 # org.omarchy.screensaver so this targets only our terminals, not the
-# stock layer-shell screensaver (which has no client window).
-for address in $(hyprctl clients -j | jq -r '.[] | select(.class == "org.omarchy.screensaver") | .address'); do
-  hyprctl dispatch "hl.dsp.window.fullscreen({ mode = \"fullscreen\", action = \"set\", window = \"address:'$address'\" })" >/dev/null 2>&1 \
+# stock layer-shell screensaver (which has no client window). Retry briefly
+# because hyprctl clients may lag the openwindow event.
+for _attempt in 1 2 3 4 5; do
+  addresses=$(hyprctl clients -j 2>/dev/null | jq -r '.[] | select(.class == "org.omarchy.screensaver") | .address' 2>/dev/null)
+  [[ -n $addresses ]] && break
+  sleep 0.2
+done
+for address in $addresses; do
+  hyprctl dispatch "hl.dsp.window.fullscreen({ mode = 'fullscreen', action = 'set', window = 'address:$address' })" >/dev/null 2>&1 \
     || hyprctl dispatch fullscreen 1 "address:$address" >/dev/null 2>&1 || true
 done
 
