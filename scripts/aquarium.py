@@ -68,6 +68,16 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (0, 4, 8), "water": (8, 32, 56), "caustic": (64, 224, 208),
+        "sand": (40, 48, 72), "rock": (16, 24, 40), "kelp": (24, 96, 80),
+        "coral": (255, 80, 120), "dim": (12, 32, 48), "text": (120, 240, 220),
+    },
+    "sunset": {
+        "background": (24, 12, 20), "water": (180, 80, 60), "caustic": (255, 180, 80),
+        "sand": (200, 140, 80), "rock": (80, 50, 60), "kelp": (120, 160, 80),
+        "coral": (255, 100, 80), "dim": (100, 60, 60), "text": (255, 200, 150),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -85,36 +95,36 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
 # terminal cell wide so geometry is stable under any monospace font.
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        ("   ___/=>", " <==_o_=~>", "   ~~|/  "),
+        ("   ___/=>", " <==_o_=>", "   ~~|/  "),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        ("    .---.   ", " <==|o|==|=>", "   '----'   "),
+        ("   .----.   ", " <~=|o|==|=>", "  '------'   "),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        ("     /|\\    ", "  __/ |\\   ", " <== o|\\)> ", "    \\|/   ", "     \\|   "),
+        ("     /|\\    ", "  __/ |\\   ", " <~= o|\\)> ", "   __\\|/   ", "    \\|   "),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        ("   .-===-.  ", " <=| o  |)=>", "   '-===-'  "),
+        ("   .-===-.  ", " <~| o  |)=>", "   '-===-'  "),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        ("     /\\\\   ", " <==/##\\\\  ", "  |#o#|)=> ", "   \\##/   "),
+        ("    _/\\\\   ", " <~=/##\\\\  ", "  |#o#|)=> ", "   \\##/   "),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        ("    __---.  ", " <==  @  |=>", "    '--__'  "),
+        ("    __---.  ", " <~=  @  |=>", "    '--__'  "),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        ("      __    ", " <~~~~_o\\)=>", "   ~~  /   ", "    ~~ /   "),
+        ("     ___    ", " <~~~__o\\)=>", "    ~~ /   ", "   ~~ /   "),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        ("   ^-^-^   ", " <= (o ) |=>", "   v-v-v   "),
+        ("   ^-^-^   ", " <~ (o ) |=>", "   v-v-v   "),
     ),
 }
 
@@ -598,6 +608,23 @@ class OceanScene:
                 for fx in (max(14, self.width // 8), min(self.width - 16, self.width * 7 // 8)):
                     canvas.text(fx, floor - 1, "\\|/", palette["coral"])
 
+            # 6. Scattered shells and starfish for visual variety
+            if reef_density >= 40:
+                shell_positions = [
+                    (max(6, self.width // 6), ">"),      # spiral shell
+                    (min(self.width - 8, self.width * 5 // 6), "<"),  # clam
+                    (max(10, self.width // 3), "*"),      # starfish
+                    (min(self.width - 12, self.width * 2 // 3), "~"), # sand dollar
+                ]
+                for sx, glyph in shell_positions:
+                    canvas.put(sx, floor - 1, glyph, palette["sand"])
+
+            # 7. Small seaweed tufts between major plants
+            if reef_density >= 60:
+                for tx in range(8, self.width - 8, max(12, self.width // 8)):
+                    canvas.put(tx, floor - 1, "~", palette["kelp"])
+                    canvas.put(tx + 1, floor - 2, ",", palette["kelp"])
+
         for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
             canvas.text(rock_x, floor, glyph, palette["rock"])
 
@@ -640,13 +667,10 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        # Minimal exit hint — single glyph in bottom-right corner
+        hint = "⏎" if self.config["integration"]["exitOnPointerMotion"] else "↩"
+        if self.width > 4:
+            canvas.put(self.width - 2, self.height - 2, hint, palette["dim"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:

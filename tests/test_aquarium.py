@@ -225,12 +225,13 @@ class RendererTests(unittest.TestCase):
         self.assertNotIn("OMARCHARIUM", without_notice)
         self.assertNotIn("BIOMASS", without_notice)
         self.assertNotIn("returns to surface", without_notice)
+        self.assertNotIn("⏎", without_notice)
 
         config["art"]["showTelemetry"] = True
         with_status = scene.render().plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
+        self.assertIn("⏎", with_status)  # minimal exit hint
         self.assertIn("custom image unavailable", with_status)
 
 

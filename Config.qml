@@ -65,7 +65,9 @@ Item {
     { key: "lagoon", label: "LAGOON", accent: "#5ce6df", deep: "#061b25" },
     { key: "midnight", label: "MIDNIGHT", accent: "#8ea7ff", deep: "#070b1d" },
     { key: "coral", label: "CORAL", accent: "#ff956f", deep: "#200b1b" },
-    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" }
+    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" },
+    { key: "abyss", label: "ABYSS", accent: "#40e0d0", deep: "#040408" },
+    { key: "sunset", label: "SUNSET", accent: "#ffb450", deep: "#180c14" }
   ]
 
   function paletteAccent(key) {
