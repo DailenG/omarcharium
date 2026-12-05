@@ -135,6 +135,18 @@ class RendererTests(unittest.TestCase):
                 with self.subTest(species=species, frame=frame):
                     self.assertEqual(AQUARIUM.mirror_sprite(AQUARIUM.mirror_sprite(frame)), frame)
 
+    def test_fish_sprites_are_detailed_rectangles_with_one_eye(self) -> None:
+        for species, frames in AQUARIUM.SPRITES.items():
+            widths = {len(line) for frame in frames for line in frame}
+            with self.subTest(species=species):
+                # One width per species keeps mirrored tails and heads aligned.
+                self.assertEqual(len(widths), 1)
+                self.assertTrue(12 <= widths.pop() <= 15)
+                for frame in frames:
+                    eyes = sum(char in AQUARIUM.FISH_EYE_GLYPHS for line in frame for char in line)
+                    self.assertEqual(eyes, 1)
+                    self.assertTrue(all(line.isascii() for line in frame))
+
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -187,6 +199,51 @@ class RendererTests(unittest.TestCase):
             with self.subTest(palette=palette):
                 self.assertIn("·", scene.render().plain())
 
+    def test_new_palettes_are_accepted_and_complete(self) -> None:
+        required = set(AQUARIUM.PALETTES["lagoon"])
+        for palette in ("abyss", "sunset", "sepia"):
+            with self.subTest(palette=palette):
+                self.assertEqual(set(AQUARIUM.PALETTES[palette]), required)
+                config = AQUARIUM.normalise_config({"art": {"palette": palette}})
+                self.assertEqual(config["art"]["palette"], palette)
+        abyss = AQUARIUM.PALETTES["abyss"]
+        self.assertLess(max(abyss["background"]), 10)
+        self.assertGreater(max(abyss["caustic"]), 200)
+
+    def test_seafloor_decorations_vary_and_scale_with_reef_density(self) -> None:
+        base = {
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"bubbleDensity": 0, "showTelemetry": False, "reefDensity": 0},
+        }
+        bare_scene = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7)
+        bare_kinds = {item.kind for item in bare_scene._seafloor_layout()}
+        bare = bare_scene.render().plain()
+        self.assertEqual(bare_kinds, {"rock", "shell", "starfish"})
+        self.assertIn("@", bare)
+        self.assertIn("*", bare)
+
+        base["art"]["reefDensity"] = 100
+        dense_scene = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7)
+        layout = dense_scene._seafloor_layout()
+        self.assertTrue({"coral", "seaweed"} <= {item.kind for item in layout})
+        self.assertGreater(len({item.rows for item in layout if item.kind == "rock"}), 1)
+        spans = sorted((item.x, item.x + max(map(len, item.rows)) - 1) for item in layout)
+        for (_, left_end), (right_start, _) in zip(spans, spans[1:]):
+            self.assertGreater(right_start, left_end)
+
+        repeated = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7)
+        self.assertEqual(repeated._seafloor_layout(), layout)
+
+    def test_minimum_size_scene_renders_every_palette_at_full_density(self) -> None:
+        for palette in AQUARIUM.PALETTES:
+            config = AQUARIUM.normalise_config({"art": {"palette": palette, "reefDensity": 100, "showTelemetry": True}})
+            scene = AQUARIUM.OceanScene(1, 1, config, seed=3)
+            scene.update(1 / 24)
+            lines = scene.render().plain().split("\n")
+            with self.subTest(palette=palette):
+                self.assertEqual(len(lines), scene.height)
+                self.assertTrue(all(len(line) <= scene.width for line in lines))
+
 
     def test_reef_density_scales_coral_and_kelp(self) -> None:
         base = {
@@ -224,13 +281,14 @@ class RendererTests(unittest.TestCase):
         self.assertEqual(scene.render().plain(), without_notice)
         self.assertNotIn("OMARCHARIUM", without_notice)
         self.assertNotIn("BIOMASS", without_notice)
-        self.assertNotIn("returns to surface", without_notice)
+        self.assertNotIn(AQUARIUM.EXIT_HINT, without_notice)
 
         config["art"]["showTelemetry"] = True
         with_status = scene.render().plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
+        self.assertNotIn("returns to surface", with_status)
+        self.assertEqual(scene.render().chars[scene.height - 1][scene.width - 2], AQUARIUM.EXIT_HINT)
         self.assertIn("custom image unavailable", with_status)
 
 

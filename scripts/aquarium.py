@@ -68,6 +68,21 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (0, 3, 8), "water": (8, 30, 48), "caustic": (64, 255, 226),
+        "sand": (44, 48, 66), "rock": (20, 27, 40), "kelp": (36, 214, 176),
+        "coral": (255, 72, 210), "dim": (12, 30, 46), "text": (126, 240, 255),
+    },
+    "sunset": {
+        "background": (26, 11, 6), "water": (156, 82, 38), "caustic": (255, 204, 96),
+        "sand": (236, 178, 92), "rock": (104, 58, 40), "kelp": (184, 156, 62),
+        "coral": (255, 108, 72), "dim": (112, 58, 36), "text": (255, 228, 164),
+    },
+    "sepia": {
+        "background": (20, 15, 9), "water": (114, 92, 62), "caustic": (228, 198, 150),
+        "sand": (188, 158, 112), "rock": (84, 68, 50), "kelp": (142, 130, 84),
+        "coral": (198, 126, 90), "dim": (80, 64, 44), "text": (238, 220, 184),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -82,41 +97,109 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
 }
 
 # Right-facing animation frames. Spaces are transparent; all glyphs are one
-# terminal cell wide so geometry is stable under any monospace font.
+# terminal cell wide so geometry is stable under any monospace font. Every line
+# of every frame of one species shares a width, so mirroring keeps the tail,
+# body, and head columns aligned. Glyph classes drive shading in _draw_fish:
+# FISH_ACCENT_GLYPHS take the species accent, FISH_EYE_GLYPHS a bright eye,
+# FISH_SHADE_GLYPHS a body/shadow midtone, and FISH_SHADOW_GLYPHS the shadow.
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        ("   _.------._ ",
+         "><(======:: o>",
+         "   `------'   "),
+        (" \\ _.------._ ",
+         " <(======:: o>",
+         " / `------'   "),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        ("   ,-.--.--.  ",
+         "><(  #  #  o)>",
+         "   `-'--'--'  "),
+        (" \\ ,-.--.--.  ",
+         " <(  #  #  o)>",
+         " / `-'--'--'  "),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        ("      /|      ",
+         "    ,'/|`.    ",
+         "><=(  ||  o>  ",
+         "    `.\\|.'    ",
+         "      \\|      "),
+        ("      /|      ",
+         " \\  ,'/|`.    ",
+         " <=(  ||  o>  ",
+         " /  `.\\|.'    ",
+         "      \\|      "),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        ("    _.---._    ",
+         "  .'=:=:=: `.  ",
+         "><(=:=:=:=  o)>",
+         "  `._=:=:=_.'  "),
+        ("    _.---._    ",
+         " \\.'=:=:=: `.  ",
+         " <(=:=:=:=  o)>",
+         " /`._=:=:=_.'  "),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        ("     _/\\_     ",
+         "   ,'####`.   ",
+         "><(#####|o => ",
+         "   `.####,'   "),
+        ("     _/\\_     ",
+         " \\ ,'####`.   ",
+         " <(#####|o => ",
+         " / `.####,'   "),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        ("   __.----._   ",
+         "><(  ~~~~   o)>",
+         "   `--.____.'  "),
+        (" \\ __.----._   ",
+         " <(  ~~~~   o)>",
+         " / `--.____.'  "),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        ("   ~~.  _.._   ",
+         "<~~~~(:::::  o>",
+         "   ~~'  \\\\ `'  ",
+         "  ~~~~   \\\\    "),
+        ("  ~~~.  _.._   ",
+         "<~~~~(:::::  o>",
+         "  ~~~'  \\\\ `'  ",
+         "   ~~~~  \\\\    "),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        ("    .^.^.^.    ",
+         "  .'  : :  o`. ",
+         "><(  : : :   )>",
+         "  `-v-v-v-v-'  "),
+        ("    .^.^.^.    ",
+         " \\.'  : :  o`. ",
+         " <(  : : :   )>",
+         " /`-v-v-v-v-'  "),
     ),
 }
+
+FISH_ACCENT_GLYPHS = frozenset("#=|")
+FISH_EYE_GLYPHS = frozenset("o@")
+FISH_SHADE_GLYPHS = frozenset(":;")
+FISH_SHADOW_GLYPHS = frozenset("_.,'`~-")
+EYE_HIGHLIGHT: RGB = (255, 255, 255)
+EXIT_HINT = "↩"
+
+# Seafloor decorations, bottom-aligned on the sand line. Rocks, shells, and
+# starfish always appear; coral and seaweed clusters scale with reef density.
+# Seaweed shapes are generated per scene with "s" cells that sway as ( or ).
+ROCK_SHAPES: tuple[tuple[str, ...], ...] = (
+    ("[__]",), ("[___]",), ("(__)",), ("(_/\\_)",), (".oO.",),
+    (" _ ", "[_]_"), ("  __ ", "_(__)_"),
+)
+SHELL_SHAPES: tuple[tuple[str, ...], ...] = (("@",), ("_@",), ("(@)",), (",@,",))
+STARFISH_SHAPES: tuple[tuple[str, ...], ...] = (("*",), ("-*-",), (" . ", "-*-"))
+CORAL_CLUSTER_SHAPES: tuple[tuple[str, ...], ...] = (
+    (" ,;, ", "(%&%)"), ("o.o", "%Y%"), (" & ", "%%&"),
+)
 
 MIRROR_TABLE = str.maketrans("<>/\\(){}[]", "><\\/)(}{][")
 
@@ -125,6 +208,9 @@ def mirror_sprite(lines: Iterable[str]) -> tuple[str, ...]:
     return tuple(line.translate(MIRROR_TABLE)[::-1] for line in lines)
 
 
+def sand_offset(x: int) -> int:
+    """Vertical offset of the sand ridge at column x relative to the floor row."""
+    return int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31)) // 2
 
 
 def clamp_number(value: Any, low: float, high: float, fallback: float) -> float:
@@ -322,6 +408,13 @@ class Mote:
     speed: float
 
 
+@dataclass(slots=True, frozen=True)
+class Decoration:
+    kind: str
+    x: int
+    rows: tuple[str, ...]
+
+
 class FrameBuffer:
     __slots__ = ("width", "height", "chars", "colours")
 
@@ -368,6 +461,9 @@ class OceanScene:
         self.width, self.height = clamp_dimensions(width, height)
         self.config = config
         self.rng = random.Random(seed)
+        self.seed = seed
+        self._seafloor: tuple[Decoration, ...] = ()
+        self._seafloor_key: tuple[int, int] | None = None
         self.elapsed = 0.0
         self.frame = 0
         self.fish: list[Fish] = []
@@ -539,11 +635,12 @@ class OceanScene:
         ratio = reef_density / 100.0
 
         for x in range(self.width):
-            ridge = int(1.4 * math.sin(x * 0.09) + 0.7 * math.sin(x * 0.31))
-            y = floor + ridge // 2
+            y = floor + sand_offset(x)
             canvas.put(x, y, "_" if x % 4 else ".", palette["sand"])
             if y + 1 < self.height:
                 canvas.put(x, y + 1, ".", palette["rock"])
+
+        self._draw_seafloor(canvas, floor)
 
         if reef_density > 0:
             # 1. Kelp columns scale in density and height with reef density
@@ -572,7 +669,7 @@ class OceanScene:
                 "     Y     ",
             )
             active_coral = full_coral_lines[-coral_tiers:]
-            coral_x = self.width // 2 + int(math.sin(self.width) * self.width * 0.04)
+            coral_x = self._central_coral_x()
             start_y = floor - len(active_coral) + 2
             for row, line in enumerate(active_coral):
                 canvas.text(coral_x - 5, start_y + row, line, palette["coral"])
@@ -598,8 +695,75 @@ class OceanScene:
                 for fx in (max(14, self.width // 8), min(self.width - 16, self.width * 7 // 8)):
                     canvas.text(fx, floor - 1, "\\|/", palette["coral"])
 
-        for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
-            canvas.text(rock_x, floor, glyph, palette["rock"])
+    def _central_coral_x(self) -> int:
+        return self.width // 2 + int(math.sin(self.width) * self.width * 0.04)
+
+    def _seafloor_layout(self) -> tuple[Decoration, ...]:
+        """Deterministically scatter decorations; rebuilt only when width or density changes."""
+        reef_density = self.config["art"].get("reefDensity", 50)
+        key = (self.width, reef_density)
+        if key == self._seafloor_key:
+            return self._seafloor
+        rng = random.Random(self.seed * 7919 + self.width)
+        ratio = reef_density / 100.0
+        plan: list[tuple[str, tuple[tuple[str, ...], ...], int]] = [
+            ("rock", ROCK_SHAPES, max(3, self.width // 22)),
+            ("shell", SHELL_SHAPES, max(2, self.width // 18)),
+            ("starfish", STARFISH_SHAPES, max(1, self.width // 32)),
+        ]
+        if reef_density > 0:
+            plan.append(("coral", CORAL_CLUSTER_SHAPES, int(round(self.width / 24 * ratio))))
+            seaweed: list[tuple[str, ...]] = []
+            for _ in range(int(round(self.width / 16 * ratio))):
+                heights = [rng.randint(1, 2 + int(round(2 * ratio))) for _ in range(rng.randint(2, 4))]
+                tallest = max(heights)
+                seaweed.append(tuple(
+                    "".join("s" if height >= tallest - row else " " for height in heights)
+                    for row in range(tallest)
+                ))
+            plan.append(("seaweed", tuple(seaweed), len(seaweed)))
+
+        coral_x = self._central_coral_x()
+        occupied: list[tuple[int, int]] = [(coral_x - 6, coral_x + 6)] if reef_density > 0 else []
+        decorations: list[Decoration] = []
+        for kind, shapes, count in plan:
+            for index in range(count):
+                rows = shapes[index] if kind == "seaweed" else rng.choice(shapes)
+                span = max(map(len, rows))
+                if span + 2 >= self.width:
+                    continue
+                for _ in range(12):
+                    x = rng.randrange(1, self.width - span - 1)
+                    if all(x + span < start - 1 or x > end + 1 for start, end in occupied):
+                        occupied.append((x, x + span - 1))
+                        decorations.append(Decoration(kind, x, rows))
+                        break
+        self._seafloor = tuple(sorted(decorations, key=lambda item: item.x))
+        self._seafloor_key = key
+        return self._seafloor
+
+    def _draw_seafloor(self, canvas: FrameBuffer, floor: int) -> None:
+        palette = self.palette
+        colours = {
+            "rock": palette["rock"],
+            "shell": mix_rgb(palette["sand"], palette["text"], 0.55),
+            "starfish": mix_rgb(palette["coral"], palette["caustic"], 0.3),
+            "coral": palette["coral"],
+            "seaweed": palette["kelp"],
+        }
+        for item in self._seafloor_layout():
+            span = max(map(len, item.rows))
+            base = floor + max(sand_offset(item.x + column) for column in range(span))
+            top = base - len(item.rows) + 1
+            colour = colours[item.kind]
+            for row, line in enumerate(item.rows):
+                for column, char in enumerate(line):
+                    if char == " ":
+                        continue
+                    if char == "s":
+                        sway = math.sin(self.elapsed * 0.9 + (item.x + column) * 0.7 + row * 0.6)
+                        char = "(" if sway >= 0 else ")"
+                    canvas.put(item.x + column, top + row, char, colour)
 
     def _draw_bubbles(self, canvas: FrameBuffer) -> None:
         palette = self.palette
@@ -616,15 +780,21 @@ class OceanScene:
             if fish.direction < 0:
                 lines = mirror_sprite(lines)
             body, accent, shadow = FISH_COLOURS[fish.species]
+            eye = mix_rgb(body, EYE_HIGHLIGHT, 0.7)
+            shade = mix_rgb(body, shadow, 0.5)
             y = int(round(fish.base_y + math.sin(self.elapsed * fish.bob_rate + fish.phase) * fish.bob_height))
             x = int(round(fish.x))
             for row, line in enumerate(lines):
                 for column, char in enumerate(line):
                     if char == " ":
                         continue
-                    if char in "oO@#=|":
+                    if char in FISH_ACCENT_GLYPHS:
                         colour = accent
-                    elif char in "_.'~-":
+                    elif char in FISH_EYE_GLYPHS:
+                        colour = eye
+                    elif char in FISH_SHADE_GLYPHS:
+                        colour = shade
+                    elif char in FISH_SHADOW_GLYPHS:
                         colour = shadow
                     else:
                         colour = body
@@ -640,13 +810,8 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        # A single return glyph in the bottom-right corner is the dismissal hint.
+        canvas.put(self.width - 2, self.height - 1, EXIT_HINT, palette["dim"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:

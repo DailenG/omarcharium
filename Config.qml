@@ -65,7 +65,10 @@ Item {
     { key: "lagoon", label: "LAGOON", accent: "#5ce6df", deep: "#061b25" },
     { key: "midnight", label: "MIDNIGHT", accent: "#8ea7ff", deep: "#070b1d" },
     { key: "coral", label: "CORAL", accent: "#ff956f", deep: "#200b1b" },
-    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" }
+    { key: "phosphor", label: "PHOSPHOR", accent: "#75ffad", deep: "#03130d" },
+    { key: "abyss", label: "ABYSS", accent: "#40ffe2", deep: "#000308" },
+    { key: "sunset", label: "SUNSET", accent: "#ffcc60", deep: "#1a0b06" },
+    { key: "sepia", label: "SEPIA", accent: "#e4c696", deep: "#140f09" }
   ]
 
   function paletteAccent(key) {
@@ -626,7 +629,7 @@ Item {
             Text {
               x: (root.driftPhase * 24) % (parent.width + 150) - 150
               y: 29
-              text: "<==_o_>"
+              text: "><(======:: o>"
               color: "#45f3ff"
               font.family: root.fontFamily
               font.pixelSize: 19
@@ -634,7 +637,7 @@ Item {
             Text {
               x: parent.width - ((root.driftPhase * 13 + 90) % (parent.width + 180))
               y: 78
-              text: "< (o ) =~>"
+              text: "<(o  #  #  )><"
               color: "#ff8a3d"
               font.family: root.fontFamily
               font.pixelSize: 22
@@ -764,7 +767,7 @@ Item {
 
           Rectangle {
             width: parent.width
-            height: 258
+            height: 300
             radius: 11
             color: "#160c252d"
             border.width: 1
@@ -778,8 +781,9 @@ Item {
               font.pixelSize: 12
               font.bold: true
             }
-            Row {
+            Grid {
               x: 16; y: 43
+              columns: 4
               spacing: 8
               Repeater {
                 model: root.paletteDefinitions
@@ -808,12 +812,12 @@ Item {
               }
             }
 
-            Text { x: 16; y: 96; text: "BUBBLE DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
-            Text { x: 16; y: 143; text: "CURRENT VELOCITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
-            Text { x: 16; y: 190; text: "REEF DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 138; text: "BUBBLE DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 185; text: "CURRENT VELOCITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
+            Text { x: 16; y: 232; text: "REEF DENSITY"; color: "#a9c6cc"; font.family: root.fontFamily; font.pixelSize: 11 }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 88 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 130 }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -829,7 +833,7 @@ Item {
             }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 135 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 177 }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -845,7 +849,7 @@ Item {
             }
 
             Row {
-              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 182 }
+              anchors { right: parent.right; rightMargin: 16; top: parent.top; topMargin: 224 }
               spacing: 8
               Rectangle {
                 width: 34; height: 30; radius: 6; color: "#1cffffff"
@@ -861,14 +865,14 @@ Item {
             }
 
             Rectangle {
-              x: 16; y: 228
+              x: 16; y: 270
               width: 18; height: 18; radius: 4
               color: root.config.art.showTelemetry ? root.accent : "transparent"
               border.width: 1; border.color: root.accent
               Text { anchors.centerIn: parent; text: root.config.art.showTelemetry ? "✓" : ""; color: "#061219"; font.family: root.fontFamily; font.pixelSize: 13; font.bold: true }
               MouseArea { anchors.fill: parent; onClicked: root.changeArt("showTelemetry", !root.config.art.showTelemetry) }
             }
-            Text { x: 43; y: 230; text: "show status display"; color: "#78959d"; font.family: root.fontFamily; font.pixelSize: 10 }
+            Text { x: 43; y: 272; text: "show status display"; color: "#78959d"; font.family: root.fontFamily; font.pixelSize: 10 }
           }
           Text {
             text: "BACKDROP LAYERS"

@@ -20,8 +20,8 @@ A living, terminal-native tropical aquarium for Omarchy. Omarcharium turns every
 ## Why Omarcharium
 
 - **Eight distinct tropical species** — neon tetra shoals, clownfish, angelfish, discus, butterflyfish, royal tangs, bettas, and puffers, each with its own silhouette, palette, speed, depth preference, and fin cycle.
-- **A living terminal habitat** — animated caustics, drifting motes, bubble columns, swaying kelp, branching coral, sand ridges, and depth-aware drawing.
-- **Four complete chromatic depths** — Lagoon, Midnight, Coral, and Phosphor.
+- **A living terminal habitat** — animated caustics, drifting motes, bubble columns, swaying kelp and seaweed, branching coral, scattered rocks, shells, and starfish, sand ridges, and depth-aware drawing.
+- **Seven complete chromatic depths** — Lagoon, Midnight, Coral, Phosphor, Abyss, Sunset, and Sepia.
 - **Optional procedural ambience** — continuous filtered water flow and sparse rising bubble chirps synthesized locally, toggled independently, and streamed as raw PCM to PipeWire.
 - **Omarchy-native lifecycle** — one fullscreen terminal per monitor, standard screensaver window identity, inhibitor-aware idle timing, and unchanged lock behavior.
 - **A real control room** — exact populations, water dynamics, audio testing, idle integration, start, stop, reset, pointer controls, and keyboard navigation.
