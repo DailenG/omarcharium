@@ -21,11 +21,11 @@ Each species has an independent exact population. Setting a species to zero remo
 
 | Setting | Range | Default | Effect |
 |---|---:|---:|---|
-| Palette | Lagoon, Midnight, Coral, Phosphor | Lagoon | Complete habitat color system |
+| Palette | Lagoon, Midnight, Coral, Phosphor, Abyss, Sunset, Sepia | Lagoon | Complete habitat color system |
 | Bubble density | 0–100% | 55% | Number of animated bubble entities |
 | Current | 0.35–1.8× | 1.0× | Horizontal fish velocity multiplier |
-| Status display | On/off | Off | Header, biomass, palette, dismissal footer, and backdrop notices; rendered locally |
-| Reef density | 0–100% | 50% | Height, branch tiers, and density of coral formations, kelp stalks, and sea flora |
+| Status display | On/off | Off | Header, biomass, palette, corner `↩` dismissal hint, and backdrop notices; rendered locally |
+| Reef density | 0–100% | 50% | Height, branch tiers, and density of coral formations, coral and seaweed clusters, kelp stalks, and sea flora |
 
 The JSON key remains `showTelemetry` for configuration compatibility. It is off by default for a text-free reef; turn on **show status display** in the control room to see status and backdrop notices. Existing saved on/off choices are preserved. Omarcharium does not collect or transmit usage data.
 
