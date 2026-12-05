@@ -68,6 +68,21 @@ PALETTES: dict[str, dict[str, RGB]] = {
         "sand": (81, 149, 90), "rock": (30, 67, 47), "kelp": (49, 192, 91),
         "coral": (153, 255, 123), "dim": (22, 77, 48), "text": (155, 255, 189),
     },
+    "abyss": {
+        "background": (0, 3, 9), "water": (13, 34, 66), "caustic": (64, 220, 255),
+        "sand": (58, 76, 104), "rock": (18, 32, 54), "kelp": (26, 84, 110),
+        "coral": (64, 255, 190), "dim": (16, 46, 74), "text": (120, 230, 255),
+    },
+    "sunset": {
+        "background": (26, 10, 22), "water": (150, 66, 66), "caustic": (255, 196, 110),
+        "sand": (214, 158, 92), "rock": (96, 58, 62), "kelp": (120, 140, 80),
+        "coral": (255, 122, 89), "dim": (122, 62, 78), "text": (255, 214, 170),
+    },
+    "aqua": {
+        "background": (2, 16, 24), "water": (18, 110, 128), "caustic": (120, 240, 255),
+        "sand": (150, 170, 120), "rock": (38, 84, 86), "kelp": (60, 160, 150),
+        "coral": (120, 230, 220), "dim": (26, 90, 104), "text": (170, 245, 250),
+    },
 }
 
 FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
@@ -85,36 +100,36 @@ FISH_COLOURS: dict[str, tuple[RGB, RGB, RGB]] = {
 # terminal cell wide so geometry is stable under any monospace font.
 SPRITES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "neon_tetra": (
-        ("  __/=>", "<==_o_>"),
-        ("  __/=>", "<~=_o_>"),
+        ("  _-_-_    ", " <-==o==)> ", "   `-_-_'   "),
+        ("   _-_-_   ", " <~=o==)>  ", "    `-_-_'  "),
     ),
     "clownfish": (
-        ("   .---.  ", "<==|o|==)>", "   '---'  "),
-        ("  .----.  ", "<~=|o|==)>", "  '----'  "),
+        ("   .-----.___", " <-=| o |=)>~", "   '-----'---"),
+        ("    .------__", " <~=| o |=)>~", "    '------__"),
     ),
     "angelfish": (
-        ("    /|   ", " __/ |   ", "<== o|)>", "   \\ |   ", "    \\|   "),
-        ("    /|   ", "  _/ |   ", "<~= o|)>", " __\\ |   ", "    \\|   "),
+        ("    |  |   ", "   /|  |   ", " <-=|o|==)> ", "   \\|  |   ", "    |  |   "),
+        ("    |  |   ", "  / |  |   ", " <~=|o|==)> ", "  \\ |  |   ", "    |  |   "),
     ),
     "discus": (
-        ("  .-===-. ", "<=| o  |)>", "  '-===-' "),
-        ("  .-===-. ", "<~| o  |)>", "  '-===-' "),
+        ("  .-=====-. ", " <-=|o   |)> ", "  '-=====--'"),
+        ("  .-=====-. ", " <~=|o   |)> ", "  '-=====--'"),
     ),
     "butterflyfish": (
-        ("    /\\   ", "<==/##\\  ", "  |#o#|)>", "   \\##/  "),
-        ("   _/\\   ", "<~=/##\\  ", "  |#o#|)>", "   \\##/  "),
+        ("    /\\    ", " <-=/#\\==)>", "  |#o#|     ", "   \\##/     "),
+        ("    _/\\    ", " <-=/##\\==)>", "  |#o#|     ", "   \\##/     "),
     ),
     "royal_tang": (
-        ("   __---. ", "<==  @  )>", "   '--__' "),
-        ("   __---. ", "<~=  @  )>", "   '--__' "),
+        ("   .---___ ", " <-= @ ===)> ", "   '---___'"),
+        ("   .---___ ", " <~= @ ===)> ", "   '---___'"),
     ),
     "betta": (
-        ("     __   ", "<~~~~_o\\)>", "  ~~  /  ", "   ~~/   "),
-        ("    ___   ", "<~~~__o\\)>", "   ~~ /  ", "  ~~ /   "),
+        ("    .--~   ", " <-~~_o\\~)>", "   ~~  |   ", "  ~~  /    "),
+        ("     .--~  ", " <-~~__o\\~)>", "    ~~  |   ", "   ~~  /    "),
     ),
     "puffer": (
-        ("  ^-^-^  ", "<= (o ) >", "  v-v-v  "),
-        ("  ^-^-^  ", "<~ (o ) >", "  v-v-v  "),
+        ("   ^-^-^-^  ", " <-=(o )==> ", "   v-v-v-v  "),
+        ("   ^-^-^-^  ", " <~=(o )==> ", "   v-v-v-v  "),
     ),
 }
 
@@ -390,9 +405,9 @@ class OceanScene:
             if species not in SPRITES:
                 continue
             for index in range(count):
-                frame = SPRITES[species][0]
+                frame_height = max(len(f) for f in SPRITES[species])
                 depth_min = 5 + (index % 3)
-                depth_max = max(depth_min + 1, self.height - len(frame) - 6)
+                depth_max = max(depth_min + 1, self.height - frame_height - 6)
                 direction = self.rng.choice((-1, 1))
                 base_speed = {
                     "neon_tetra": 8.0, "clownfish": 4.8, "angelfish": 2.4,
@@ -441,7 +456,8 @@ class OceanScene:
         self.height = height
         for fish in self.fish:
             fish.x %= self.width + 20
-            fish.base_y = max(4, min(self.height - 8, fish.base_y))
+            sprite_height = max(len(f) for f in SPRITES[fish.species])
+            fish.base_y = max(4, min(self.height - sprite_height - 5, fish.base_y))
         for bubble in self.bubbles:
             bubble.x %= self.width
             bubble.y = max(3, min(self.height - 3, bubble.y))
@@ -454,12 +470,14 @@ class OceanScene:
         for fish in self.fish:
             fish.x += fish.direction * fish.speed * current * dt
             sprite_width = max(map(len, SPRITES[fish.species][0]))
+            sprite_height = max(len(f) for f in SPRITES[fish.species])
+            respawn_depth = max(6, self.height - sprite_height - 8)
             if fish.direction > 0 and fish.x > self.width + sprite_width:
                 fish.x = -sprite_width - self.rng.uniform(0, self.width * 0.25)
-                fish.base_y = self.rng.uniform(5, max(6, self.height - 9))
+                fish.base_y = self.rng.uniform(5, respawn_depth)
             elif fish.direction < 0 and fish.x < -sprite_width * 2:
                 fish.x = self.width + self.rng.uniform(0, self.width * 0.25)
-                fish.base_y = self.rng.uniform(5, max(6, self.height - 9))
+                fish.base_y = self.rng.uniform(5, respawn_depth)
 
         for bubble in self.bubbles:
             bubble.y -= bubble.speed * dt
@@ -601,6 +619,33 @@ class OceanScene:
         for rock_x, glyph in ((2, "[__]"), (self.width // 3, "(_/\\_)"), (self.width - 9, "[___]")):
             canvas.text(rock_x, floor, glyph, palette["rock"])
 
+        if reef_density > 0:
+            # Scattered floor decorations: shells, starfish, and anemone tufts.
+            # Positions are deterministic per scene so renders stay stable.
+            decor_slots = max(3, self.width // 11)
+            decor_spacing = max(8, self.width // decor_slots)
+            for slot in range(decor_slots):
+                decor_x = 5 + slot * decor_spacing + ((slot * 37 + self.width) % 5)
+                if decor_x < 6 or decor_x > self.width - 10:
+                    continue
+                decor_y = floor + 1
+                pick = (slot * 31 + self.width) % 7
+                if pick == 0:
+                    canvas.text(decor_x, decor_y, "`--.", palette["sand"])
+                    canvas.text(decor_x + 1, decor_y - 1, " /", palette["sand"])
+                elif pick in (1, 2):
+                    canvas.text(decor_x, decor_y, "* *", palette["coral"])
+                    canvas.text(decor_x + 2, decor_y, "*", palette["coral"])
+                elif pick == 3:
+                    canvas.text(decor_x, decor_y, "~ ~ ~", palette["kelp"])
+                elif pick == 4:
+                    canvas.text(decor_x, decor_y, "o o", palette["rock"])
+                elif pick == 5:
+                    canvas.text(decor_x, decor_y, "_-.-_", palette["sand"])
+                else:
+                    canvas.text(decor_x, decor_y, "`-'", palette["sand"])
+                    canvas.text(decor_x + 1, decor_y - 1, "\\", palette["sand"])
+
     def _draw_bubbles(self, canvas: FrameBuffer) -> None:
         palette = self.palette
         glyphs = (".", "o", "O")
@@ -640,13 +685,9 @@ class OceanScene:
         canvas.text(1, 0, title[: max(0, self.width - 2)], palette["text"])
         if len(right) + 1 < self.width:
             canvas.text(self.width - len(right) - 1, 0, right, palette["caustic"])
-        footer = (
-            "[ any key / click / pointer movement returns to surface ]"
-            if self.config["integration"]["exitOnPointerMotion"]
-            else "[ any key / click returns to surface ]"
-        )
-        if len(footer) + 2 < self.width:
-            canvas.text((self.width - len(footer)) // 2, self.height - 1, footer, palette["dim"])
+        hint = "↩"
+        if self.width > 8:
+            canvas.put(self.width - 2, self.height - 1, hint, palette["dim"])
 
     def _draw_backdrop_notice(self, canvas: FrameBuffer) -> None:
         if not self.config["art"]["showTelemetry"] or not self.backdrop_notice:

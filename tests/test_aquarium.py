@@ -126,6 +126,12 @@ class ConfigurationTests(unittest.TestCase):
         defaults = json.loads((ROOT / "defaults.json").read_text(encoding="utf-8"))
         self.assertEqual(config, defaults)
 
+    def test_every_packaged_palette_is_accepted(self) -> None:
+        for palette in AQUARIUM.PALETTES:
+            with self.subTest(palette=palette):
+                config = AQUARIUM.normalise_config({"art": {"palette": palette}})
+                self.assertEqual(config["art"]["palette"], palette)
+
 
 
 class RendererTests(unittest.TestCase):
@@ -135,6 +141,12 @@ class RendererTests(unittest.TestCase):
                 with self.subTest(species=species, frame=frame):
                     self.assertEqual(AQUARIUM.mirror_sprite(AQUARIUM.mirror_sprite(frame)), frame)
 
+
+    def test_sprite_frames_stay_within_readable_width(self) -> None:
+        for species, frames in AQUARIUM.SPRITES.items():
+            with self.subTest(species=species):
+                for frame in frames:
+                    self.assertTrue(all(10 <= len(line) <= 16 for line in frame))
     def test_scene_population_and_snapshot_dimensions_match_configuration(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -213,6 +225,18 @@ class RendererTests(unittest.TestCase):
         self.assertGreater(dense_stalk_chars, low_stalk_chars * 2)
         self.assertGreater(dense_coral_chars, low_coral_chars * 2)
 
+    def test_reef_decorations_add_floor_detail(self) -> None:
+        base = {
+            "species": {key: 0 for key in AQUARIUM.SPRITES},
+            "art": {"showTelemetry": False, "reefDensity": 0},
+            "backdrop": {"source": "plain", "effectsEnabled": False},
+        }
+        bare = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
+        base["art"]["reefDensity"] = 60
+        decorated = AQUARIUM.OceanScene(100, 28, AQUARIUM.normalise_config(base), seed=7).render().plain()
+        extra = set(decorated) - set(bare)
+        self.assertTrue(extra & set("*~-"))
+
     def test_status_display_controls_all_text_including_backdrop_notice(self) -> None:
         config = AQUARIUM.normalise_config({
             "species": {key: 0 for key in AQUARIUM.SPRITES},
@@ -230,8 +254,9 @@ class RendererTests(unittest.TestCase):
         with_status = scene.render().plain()
         self.assertIn("OMARCHARIUM", with_status)
         self.assertIn("BIOMASS", with_status)
-        self.assertIn("returns to surface", with_status)
+        self.assertIn("↩", with_status)
         self.assertIn("custom image unavailable", with_status)
+
 
 
 class RasterBackdropTests(unittest.TestCase):

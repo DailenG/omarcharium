@@ -21,7 +21,7 @@ Each species has an independent exact population. Setting a species to zero remo
 
 | Setting | Range | Default | Effect |
 |---|---:|---:|---|
-| Palette | Lagoon, Midnight, Coral, Phosphor | Lagoon | Complete habitat color system |
+| Palette | Lagoon, Midnight, Coral, Phosphor, Abyss, Sunset, Aqua | Lagoon | Complete habitat color system |
 | Bubble density | 0–100% | 55% | Number of animated bubble entities |
 | Current | 0.35–1.8× | 1.0× | Horizontal fish velocity multiplier |
 | Status display | On/off | Off | Header, biomass, palette, dismissal footer, and backdrop notices; rendered locally |
