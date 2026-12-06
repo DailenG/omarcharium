@@ -4,6 +4,21 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## Unreleased
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+- Abyss (near-black with bioluminescent accents), Sunset (warm gold), and Sepia palettes in the renderer and control room; palette chips wrap in a four-column grid so all seven fit the panel.
+- Seafloor variety: scattered rocks, shells, and starfish, plus coral and swaying seaweed clusters that scale with reef density.
+
+### Changed
+
+- Redraw all eight fish at 14–15 columns with body shading, a highlighted eye, and uniform-width frames that mirror cleanly.
+- Per-cell color markings for species whose signature colors were missing: the regal blue tang shows its yellow tail and dark palette band, bettas trail crimson fins, and puffers have a spotted back and pale belly.
+- Replace the verbose dismissal footer with a single `↩` corner glyph, still shown only with the status display.
+
+This release also carries the Omarchy 4.6 compatibility fixes listed under 1.2.0, which were not published separately.
+
 ## [1.2.0] - 2026-12-04
 
 ### Fixed
@@ -156,7 +171,8 @@ All notable changes are documented here. This project follows [Semantic Versioni
 - Deterministic renderer snapshots, configuration normalization, and behavioral tests.
 - Marketplace manifest, preview artwork, actual screenshots, contributor guide, security policy, and CI validation.
 
-[1.2.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.2.0
+[1.3.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.0
+[1.2.0]: https://github.com/DailenG/omarcharium/commit/bf21a195e64b890692a001b1a8c9c36b74c893d9
 [1.1.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.1.0
 [1.0.12]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.12
 [1.0.11]: https://github.com/DailenG/omarcharium/releases/tag/v1.0.11

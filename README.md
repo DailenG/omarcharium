@@ -3,7 +3,7 @@
 [![Release](https://img.shields.io/github/v/release/DailenG/omarcharium?sort=semver&style=flat-square)](https://github.com/DailenG/omarcharium/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/DailenG/omarcharium/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/DailenG/omarcharium/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-63e9e2?style=flat-square)](LICENSE)
-[![Omarchy Quattro](https://img.shields.io/badge/Omarchy-Quattro-ff956f?style=flat-square)](https://omarchy.org/)
+[![Omarchy 4.6](https://img.shields.io/badge/Omarchy-4.6-ff956f?style=flat-square)](https://omarchy.org/)
 
 A living, terminal-native tropical aquarium for Omarchy. Omarcharium turns every monitor into a TTE-inspired reef with eight independently configurable species, procedural water ambience, multi-monitor choreography, and an original tray-hosted control room.
 
@@ -14,6 +14,14 @@ A living, terminal-native tropical aquarium for Omarchy. Omarcharium turns every
     <img src="preview.png" alt="Omarcharium tropical terminal aquarium in motion" width="100%" />
   </video>
 </p>
+
+## New in 1.3
+
+- **Omarchy 4.6 ready** — works with 4.6's native screensaver layer, opens each monitor's reef fullscreen on its own workspace, and no longer depends on terminal configs that 4.6 removed.
+- **Redrawn fish** — all eight species are larger and more detailed, with shading, a bright eye, and signature markings such as the regal blue tang's yellow tail and dark band.
+- **Seven palettes** — new Abyss, Sunset, and Sepia join Lagoon, Midnight, Coral, and Phosphor.
+- **A livelier reef floor** — rocks, shells, starfish, coral, and swaying seaweed instead of repeating stones.
+- **Quieter chrome** — the exit hint is now a single `↩` in the corner.
 
 > No pip packages. No remote assets. No installer hooks. No privileged writes. Just Omarchy, Python, ANSI truecolor, and a carefully bounded reef simulation.
 
@@ -68,7 +76,7 @@ omarchy restart shell
 
 ## Requirements
 
-Omarcharium targets the current Omarchy Quattro shell and uses tools already present on a standard installation:
+Omarcharium targets Omarchy 4.6 (Quattro shell) and uses tools already present on a standard installation:
 
 - Python 3.11+
 - Alacritty, Foot, Ghostty, or Kitty
@@ -195,6 +203,10 @@ bash ~/.config/omarchy/plugins/dailen.omarcharium/scripts/idle-integration statu
 ### A terminal is unsupported
 
 The launcher intentionally accepts only Alacritty, Foot, Ghostty, and Kitty because Omarchy provides known fullscreen screensaver configurations for those terminals.
+
+### The aquarium does not appear on Omarchy 4.6
+
+Update to v1.3.0 or newer. Omarchy 4.6 replaced the terminal screensaver with a native layer and removed the window rule and terminal configs earlier versions relied on.
 
 ### The aquarium runs but is not visible on Omarchy 4.5
 
