@@ -276,9 +276,11 @@ Item {
     if (pluginDir) Quickshell.execDetached(["bash", launcherPath, "force"])
   }
 
+  // Surfacing returns the user to the desktop: stop any running aquarium and
+  // close the control room, mirroring how IMMERSE NOW dismisses it.
   function stopAquarium() {
     Quickshell.execDetached(["pkill", "-f", "[o]rg.omarchy.screensaver"])
-    statusLine = "SURFACE SEQUENCE REQUESTED"
+    dismiss()
   }
 
   function testAudio() {
