@@ -4,6 +4,13 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## Unreleased
 
+## [1.3.1] - 2026-12-05
+
+### Fixed
+
+- Fill large monitors edge to edge with Foot and Alacritty: launch them at 16pt with no padding, like Ghostty and Kitty, instead of the everyday terminal font that exceeded the renderer's 500-column limit and left an empty strip on the right.
+- SURFACE in the control room now closes the control room after stopping the aquarium.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
@@ -171,6 +178,7 @@ This release also carries the Omarchy 4.6 compatibility fixes listed under 1.2.0
 - Deterministic renderer snapshots, configuration normalization, and behavioral tests.
 - Marketplace manifest, preview artwork, actual screenshots, contributor guide, security policy, and CI validation.
 
+[1.3.1]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.1
 [1.3.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.0
 [1.2.0]: https://github.com/DailenG/omarcharium/commit/bf21a195e64b890692a001b1a8c9c36b74c893d9
 [1.1.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.1.0
