@@ -443,6 +443,9 @@ class LaunchAquariumWorkspaceTests(unittest.TestCase):
                 PATH=str(bin_dir) + os.pathsep + environment.get("PATH", ""),
                 XDG_RUNTIME_DIR=str(home),
                 HYPRLAND_INSTANCE_SIGNATURE="test",
+                # Point at an empty config home so the developer's own foot.ini
+                # cannot mask the no-config path that CI and new users hit.
+                XDG_CONFIG_HOME=str(home / ".config"),
                 OMARCHY_PATH="/usr/share/omarchy",
                 LAUNCH_LOG=str(log_path),
             )

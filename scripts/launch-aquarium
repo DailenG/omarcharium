@@ -95,8 +95,11 @@ wait_for_window() {
 # Every terminal therefore gets the same 16pt, padding-free surface. Foot
 # cannot set a size without a family, so reuse the configured family when it
 # is plain text (it is interpolated into a Lua string and a shell word).
-foot_family=$(sed -n 's/^[[:space:]]*font[[:space:]]*=[[:space:]]*\([^:,]*\).*/\1/p' \
-  "${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini" 2>/dev/null | head -n 1)
+foot_ini="${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini"
+foot_family=
+if [[ -r $foot_ini ]]; then
+  foot_family=$(sed -n 's/^[[:space:]]*font[[:space:]]*=[[:space:]]*\([^:,]*\).*/\1/p' "$foot_ini" | head -n 1) || foot_family=
+fi
 foot_family=${foot_family%"${foot_family##*[![:space:]]}"}
 [[ $foot_family =~ ^[A-Za-z0-9\ _.-]+$ ]] || foot_family=monospace
 
