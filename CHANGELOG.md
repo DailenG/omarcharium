@@ -4,6 +4,12 @@ All notable changes are documented here. This project follows [Semantic Versioni
 
 ## Unreleased
 
+## [1.3.2] - 2026-12-05
+
+### Fixed
+
+- Launch the aquarium when no Foot configuration file exists. 1.3.1 exited before opening any aquarium on systems without `~/.config/foot/foot.ini`, including every Alacritty, Ghostty, and Kitty setup without one.
+
 ## [1.3.1] - 2026-12-05
 
 ### Fixed
@@ -178,6 +184,7 @@ This release also carries the Omarchy 4.6 compatibility fixes listed under 1.2.0
 - Deterministic renderer snapshots, configuration normalization, and behavioral tests.
 - Marketplace manifest, preview artwork, actual screenshots, contributor guide, security policy, and CI validation.
 
+[1.3.2]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.2
 [1.3.1]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.1
 [1.3.0]: https://github.com/DailenG/omarcharium/releases/tag/v1.3.0
 [1.2.0]: https://github.com/DailenG/omarcharium/commit/bf21a195e64b890692a001b1a8c9c36b74c893d9
