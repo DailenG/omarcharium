@@ -90,6 +90,16 @@ wait_for_window() {
   done
 }
 
+# The renderer caps the grid at MAX_TERMINAL_COLUMNS, so a terminal at its
+# everyday font size on a large monitor would leave the right edge empty.
+# Every terminal therefore gets the same 16pt, padding-free surface. Foot
+# cannot set a size without a family, so reuse the configured family when it
+# is plain text (it is interpolated into a Lua string and a shell word).
+foot_family=$(sed -n 's/^[[:space:]]*font[[:space:]]*=[[:space:]]*\([^:,]*\).*/\1/p' \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini" 2>/dev/null | head -n 1)
+foot_family=${foot_family%"${foot_family##*[![:space:]]}"}
+[[ $foot_family =~ ^[A-Za-z0-9\ _.-]+$ ]] || foot_family=monospace
+
 while read -r monitor special_workspace; do
   # Hyprland reparses these strings as Lua and exec rules; a device-supplied
   # monitor name or workspace must never contribute syntax to either parser.
@@ -103,6 +113,7 @@ while read -r monitor special_workspace; do
   case "$terminal" in
     *Alacritty*)
       hypr_exec "$workspace" alacritty --class=org.omarchy.screensaver \
+        -o font.size=16 -o window.padding.x=0 -o window.padding.y=0 \
         -e python3 "$renderer"
       ;;
     *ghostty*)
@@ -113,6 +124,7 @@ while read -r monitor special_workspace; do
       ;;
     *foot*)
       hypr_exec "$workspace" foot --app-id=org.omarchy.screensaver \
+        -o "font=$foot_family:size=16" -o pad=0x0 \
         -e python3 "$renderer"
       ;;
     *kitty*)
